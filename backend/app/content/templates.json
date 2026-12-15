@@ -1,0 +1,99 @@
+{
+  "version": "2026.12-draft",
+  "review_status": "English and the recommendation/category texts come from the NutriFeed frontend i18n files. All Kinyarwanda text is a DRAFT and must be reviewed by a native speaker familiar with nutrition terms.",
+  "categories": {
+    "balanced": {
+      "en": {"name": "Balanced meal", "explanation": "This meal includes energy, body-building and protective foods in a reasonable amount."},
+      "rw": {"name": "Ifunguro ryuzuye", "explanation": "Iri funguro ririmo ibitera imbaraga, ibyubaka umubiri n'ibirinda indwara ku rugero rukwiye."}
+    },
+    "needs_improvement": {
+      "en": {"name": "Needs improvement", "explanation": "This meal is a good start, but a food group is missing or the portion is small."},
+      "rw": {"name": "Rikeneye kunozwa", "explanation": "Iri funguro ni intangiriro nziza, ariko haburamo ubwoko bumwe bw'ibiribwa cyangwa ingano ni nke."}
+    },
+    "limited": {
+      "en": {"name": "Nutritionally limited", "explanation": "This meal is missing several important food groups."},
+      "rw": {"name": "Ridafite intungamubiri zihagije", "explanation": "Iri funguro haburamo amoko menshi y'ibiribwa by'ingenzi."}
+    },
+    "not_applicable": {
+      "en": {"name": "Not assessed", "explanation": "Meal assessment is not applied for babies under 6 months."},
+      "rw": {"name": "Ntiryasuzumwe", "explanation": "Isuzuma ry'ifunguro ntirikorwa ku bana bari munsi y'amezi 6."}
+    }
+  },
+  "nutrients": {
+    "energy_kcal": {"en": "energy", "rw": "ingufu"},
+    "protein_g": {"en": "protein", "rw": "poroteyine"},
+    "iron_mg": {"en": "iron", "rw": "ubutare"},
+    "vitamin_a_ug_rae": {"en": "vitamin A", "rw": "vitamine A"},
+    "vitamin_c_mg": {"en": "vitamin C", "rw": "vitamine C"},
+    "calcium_mg": {"en": "calcium", "rw": "kalisiyumu"},
+    "zinc_mg": {"en": "zinc", "rw": "zinc"}
+  },
+  "findings": {
+    "has_staple": {"en": "Contains an energy food ({foods}).", "rw": "Ririmo ibitera imbaraga ({foods})."},
+    "has_protein": {"en": "Contains a body-building food ({foods}).", "rw": "Ririmo ibyubaka umubiri ({foods})."},
+    "has_vegetables_fruit": {"en": "Contains a protective food ({foods}).", "rw": "Ririmo ibirinda indwara ({foods})."},
+    "nutrient_good": {"en": "A good amount of {nutrient} for one meal.", "rw": "Ririmo {nutrient} ihagije ku ifunguro rimwe."},
+    "missing_staple": {"en": "No energy food (for example ubugari, sweet potato or rice).", "rw": "Nta bitera imbaraga birimo (urugero: ubugari, ibijumba cyangwa umuceri)."},
+    "missing_protein": {"en": "No body-building food (for example beans, egg, milk or sambaza).", "rw": "Nta byubaka umubiri birimo (urugero: ibishyimbo, igi, amata cyangwa sambaza)."},
+    "missing_vegetables_fruit": {"en": "No vegetables or fruit (for example dodo, isombe or avocado).", "rw": "Nta mboga cyangwa imbuto birimo (urugero: dodo, isombe cyangwa avoka)."},
+    "energy_low": {"en": "The estimated energy is low for the child's age.", "rw": "Ingufu ziri muri iri funguro ni nke ugereranyije n'imyaka y'umwana."},
+    "nutrient_low": {"en": "Low in {nutrient} for one meal.", "rw": "Ririmo {nutrient} nke ku ifunguro rimwe."}
+  },
+  "limitations": {
+    "estimate_only": {"en": "These values are estimates based on the foods you confirmed and the portions you entered. They are not exact measurements.", "rw": "Iyi mibare ni igereranya rishingiye ku biryo mwemeje n'ingano mwanditse. Si ibipimo nyabyo."},
+    "not_diagnosis": {"en": "One meal does not show a child's overall nutrition or growth. This is not a medical assessment; talk to a health worker if you are worried.", "rw": "Ifunguro rimwe ntirigaragaza imirire yose cyangwa imikurire y'umwana. Iri si isuzuma ry'ubuvuzi; niba muhangayitse, mubaze umujyanama w'ubuzima."},
+    "portions_missing": {"en": "Portion sizes are missing for: {foods}. The totals are incomplete.", "rw": "Ingano y'ibiryo ntiyatanzwe kuri: {foods}. Imibare yose ntiyuzuye."},
+    "composition_missing": {"en": "Nutrition data is not yet available for: {foods}. They are not included in the totals.", "rw": "Amakuru ku ntungamubiri ntaraboneka kuri: {foods}. Ntibibariwe mu mibare yose."},
+    "nutrient_partial": {"en": "Values for {nutrients} are not available for every food, so these totals may be too low.", "rw": "Amakuru ya {nutrients} ntaboneka kuri buri kiryo, bityo iyo mibare ishobora kuba iri hasi."},
+    "unverified_data": {"en": "Some nutrition values come from reference data that a nutritionist has not yet verified.", "rw": "Amwe mu makuru y'intungamubiri ntaremezwa n'inzobere mu mirire."},
+    "unsupported_foods": {"en": "Some foods are not in the NutriFeed list yet and are not included: {foods}.", "rw": "Ibiryo bimwe ntibiri ku rutonde rwa NutriFeed kandi ntibibariwe: {foods}."},
+    "under_6_months": {"en": "For babies under 6 months, WHO recommends breast milk only. Meal guidance does not apply; please talk to a health worker.", "rw": "Ku mwana uri munsi y'amezi 6, OMS irasaba konsa gusa. Izi nama ntizimureba; mubaze umujyanama w'ubuzima."},
+    "rules_draft": {"en": "The assessment rules are a draft that nutrition experts are still reviewing.", "rw": "Amabwiriza y'isuzuma aracyasuzumwa n'inzobere mu mirire."}
+  },
+  "recommendations": {
+    "addProtein": {
+      "en": {"title": "Add a body-building food", "body": "Add beans (ibishyimbo), an egg, milk or small fish (sambaza). Protein helps your child grow strong."},
+      "rw": {"title": "Ongeramo ibyubaka umubiri", "body": "Ongeramo ibishyimbo, igi, amata cyangwa sambaza. Poroteyine ifasha umwana gukura neza."}
+    },
+    "addVegetables": {
+      "en": {"title": "Add vegetables", "body": "Add green vegetables like dodo or isombe, or a fruit. They give vitamins and minerals that protect against illness."},
+      "rw": {"title": "Ongeramo imboga", "body": "Ongeramo imboga rwatsi nka dodo cyangwa isombe, cyangwa urubuto. Bitanga vitamine n'imyunyu ngugu birinda indwara."}
+    },
+    "addIron": {
+      "en": {"title": "Include iron-rich food", "body": "Beans, dodo, isombe and sambaza contain iron. Iron helps prevent anaemia and supports learning."},
+      "rw": {"title": "Ongeramo ibiribwa bikungahaye ku butare", "body": "Ibishyimbo, dodo, isombe na sambaza birimo ubutare. Ubutare burinda kubura amaraso kandi bufasha mu myigire."}
+    },
+    "addVitaminA": {
+      "en": {"title": "Add foods with vitamin A", "body": "Orange sweet potato, carrots and dark green leaves give vitamin A for healthy eyes."},
+      "rw": {"title": "Ongeramo ibiribwa birimo vitamine A", "body": "Ibijumba by'umuhondo, karoti n'imboga rwatsi bitanga vitamine A ifasha amaso kureba neza."}
+    },
+    "portionSmall": {
+      "en": {"title": "The portion may be small", "body": "For a child of this age, this meal looks small. Offer a little more food, or a healthy snack later."},
+      "rw": {"title": "Ingano y'ibiryo ishobora kuba nke", "body": "Ku mwana w'iki kigero, iri funguro risa n'aho ari rito. Mwongerere gato, cyangwa umuhe akandi gafunguro keza nyuma."}
+    },
+    "portionLarge": {
+      "en": {"title": "The portion looks large", "body": "Let the child eat until full. There is no need to finish everything on the plate."},
+      "rw": {"title": "Ingano y'ibiryo isa n'aho ari nyinshi", "body": "Reka umwana arye kugeza ahaze. Si ngombwa ko arangiza ibiri ku isahani byose."}
+    },
+    "under2Energy": {
+      "en": {"title": "Extra energy for young children", "body": "For children under 2, mash food until soft and add a little oil or avocado for energy."},
+      "rw": {"title": "Ingufu z'inyongera ku bana bato", "body": "Ku bana bari munsi y'imyaka 2, noza ibiryo neza kandi wongeremo amavuta make cyangwa avoka kugira ngo bibahe ingufu."}
+    },
+    "addFruit": {
+      "en": {"title": "Add a fruit", "body": "A fruit like banana, avocado or passion fruit makes the meal even better."},
+      "rw": {"title": "Ongeramo urubuto", "body": "Urubuto nk'umuneke, avoka cyangwa marakuja bituma ifunguro rirushaho kuba ryiza."}
+    },
+    "keepGoing": {
+      "en": {"title": "Great meal!", "body": "This meal has foods from all main groups. Keep offering different foods every day."},
+      "rw": {"title": "Ifunguro ryiza!", "body": "Iri funguro ririmo amoko yose y'ingenzi y'ibiribwa. Komeza utange ibiryo bitandukanye buri munsi."}
+    },
+    "addPortionInfo": {
+      "en": {"title": "Add portion sizes", "body": "Enter how much of each food the child ate to get a complete estimate."},
+      "rw": {"title": "Ongeramo ingano y'ibiryo", "body": "Andika ingano ya buri kiryo umwana yariye kugira ngo mubone igereranya ryuzuye."}
+    },
+    "talkToHealthWorker": {
+      "en": {"title": "Talk to a health worker", "body": "For babies under 6 months, breast milk alone is recommended. A health worker can advise on feeding."},
+      "rw": {"title": "Vugana n'umujyanama w'ubuzima", "body": "Ku bana bari munsi y'amezi 6, birasabwa konsa gusa. Umujyanama w'ubuzima yabagira inama ku mirire."}
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "_comment": "Initial NutriFeed catalogue. Composition values are per 100 g and were converted from the frontend's approximate per-serving reference values (src/data/foods.ts). They are NOT verified: replace them with values from a Rwandan / East African food composition table reviewed by a nutritionist, then mark the data source as verified. Standard serving sizes come from the same placeholder source. The milk density (1.03 g/ml) is the commonly used physical value for whole milk.",
+  "data_sources": [
+    {
+      "code": "nutrifeed-frontend-placeholder-2026",
+      "name": "NutriFeed frontend reference values (approximate placeholders)",
+      "citation": "Compiled from general food composition tables for demonstration purposes; see src/data/foods.ts in the NutriFeed frontend.",
+      "url": null,
+      "verification_status": "unverified",
+      "notes": "Must be reviewed by a nutrition expert before real-world use."
+    }
+  ],
+  "categories": [
+    {
+      "code": "staple",
+      "name_en": "Energy foods (staples)",
+      "name_rw": "Ibitera imbaraga",
+      "description": "Starchy staples such as ubugari, sweet potato, rice, banana and potatoes.",
+      "diversity_group": "staple",
+      "sort_order": 1
+    },
+    {
+      "code": "protein",
+      "name_en": "Body-building foods (protein)",
+      "name_rw": "Ibyubaka umubiri",
+      "description": "Legumes, eggs, fish and meat.",
+      "diversity_group": "protein",
+      "sort_order": 2
+    },
+    {
+      "code": "dairy",
+      "name_en": "Milk and dairy",
+      "name_rw": "Amata n'ibiyakomokaho",
+      "description": "Milk and milk products (counted as body-building foods).",
+      "diversity_group": "protein",
+      "sort_order": 3
+    },
+    {
+      "code": "vegetable",
+      "name_en": "Vegetables (protective foods)",
+      "name_rw": "Imboga",
+      "description": "Green leaves and other vegetables.",
+      "diversity_group": "vegetables_fruit",
+      "sort_order": 4
+    },
+    {
+      "code": "fruit",
+      "name_en": "Fruits (protective foods)",
+      "name_rw": "Imbuto",
+      "description": "Fruits such as avocado, banana and passion fruit.",
+      "diversity_group": "vegetables_fruit",
+      "sort_order": 5
+    }
+  ],
+  "foods": [
+    {
+      "code": "ubugari",
+      "name_en": "Cassava/maize stiff porridge",
+      "name_rw": "Ubugari",
+      "description": "Stiff porridge made from cassava and/or maize flour.",
+      "category": "staple",
+      "standard_serving_g": 150.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 160.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 38.67,
+        "fat_g": 0.27,
+        "fibre_g": 1.33,
+        "iron_mg": 0.33,
+        "zinc_mg": 0.2,
+        "calcium_mg": 16.67,
+        "vitamin_a_ug_rae": 0.0,
+        "vitamin_c_mg": 2.67
+      }
+    },
+    {
+      "code": "isombe",
+      "name_en": "Cassava leaves",
+      "name_rw": "Isombe",
+      "description": "Pounded cassava leaves, often cooked with groundnut paste or palm oil.",
+      "category": "vegetable",
+      "standard_serving_g": 100.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 150.0,
+        "protein_g": 5.0,
+        "carbohydrate_g": 9.0,
+        "fat_g": 11.0,
+        "fibre_g": 4.0,
+        "iron_mg": 3.5,
+        "zinc_mg": 0.8,
+        "calcium_mg": 120.0,
+        "vitamin_a_ug_rae": 280.0,
+        "vitamin_c_mg": 30.0
+      }
+    },
+    {
+      "code": "ibishyimbo",
+      "name_en": "Beans",
+      "name_rw": "Ibishyimbo",
+      "description": "Cooked beans.",
+      "category": "protein",
+      "standard_serving_g": 100.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 130.0,
+        "protein_g": 8.5,
+        "carbohydrate_g": 23.0,
+        "fat_g": 0.6,
+        "fibre_g": 7.0,
+        "iron_mg": 2.4,
+        "zinc_mg": 1.0,
+        "calcium_mg": 40.0,
+        "vitamin_a_ug_rae": 0.0,
+        "vitamin_c_mg": 1.0
+      }
+    },
+    {
+      "code": "ibijumba",
+      "name_en": "Sweet potato",
+      "name_rw": "Ibijumba",
+      "description": "Boiled or steamed sweet potato.",
+      "category": "staple",
+      "standard_serving_g": 120.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 87.5,
+        "protein_g": 1.67,
+        "carbohydrate_g": 20.0,
+        "fat_g": 0.17,
+        "fibre_g": 2.92,
+        "iron_mg": 0.67,
+        "zinc_mg": 0.25,
+        "calcium_mg": 25.0,
+        "vitamin_a_ug_rae": 333.33,
+        "vitamin_c_mg": 12.5
+      }
+    },
+    {
+      "code": "dodo",
+      "name_en": "Amaranth leaves",
+      "name_rw": "Dodo",
+      "description": "Cooked amaranth leaves.",
+      "category": "vegetable",
+      "standard_serving_g": 80.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 25.0,
+        "protein_g": 2.75,
+        "carbohydrate_g": 4.38,
+        "fat_g": 0.25,
+        "fibre_g": 2.5,
+        "iron_mg": 2.25,
+        "zinc_mg": 0.88,
+        "calcium_mg": 212.5,
+        "vitamin_a_ug_rae": 187.5,
+        "vitamin_c_mg": 41.25
+      }
+    },
+    {
+      "code": "avoka",
+      "name_en": "Avocado",
+      "name_rw": "Avoka",
+      "description": "Avocado.",
+      "category": "fruit",
+      "standard_serving_g": 50.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 160.0,
+        "protein_g": 2.0,
+        "carbohydrate_g": 8.6,
+        "fat_g": 14.6,
+        "fibre_g": 6.8,
+        "iron_mg": 0.6,
+        "zinc_mg": 0.6,
+        "calcium_mg": 12.0,
+        "vitamin_a_ug_rae": 8.0,
+        "vitamin_c_mg": 10.0
+      }
+    },
+    {
+      "code": "igitoki",
+      "name_en": "Cooked green banana",
+      "name_rw": "Igitoki",
+      "description": "Cooked green (cooking) banana / plantain.",
+      "category": "staple",
+      "standard_serving_g": 150.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 120.0,
+        "protein_g": 1.2,
+        "carbohydrate_g": 30.67,
+        "fat_g": 0.2,
+        "fibre_g": 2.0,
+        "iron_mg": 0.53,
+        "zinc_mg": 0.13,
+        "calcium_mg": 3.33,
+        "vitamin_a_ug_rae": 20.0,
+        "vitamin_c_mg": 8.0
+      }
+    },
+    {
+      "code": "umuceri",
+      "name_en": "Rice",
+      "name_rw": "Umuceri",
+      "description": "Boiled rice.",
+      "category": "staple",
+      "standard_serving_g": 120.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 130.0,
+        "protein_g": 2.67,
+        "carbohydrate_g": 28.33,
+        "fat_g": 0.33,
+        "fibre_g": 0.42,
+        "iron_mg": 0.17,
+        "zinc_mg": 0.5,
+        "calcium_mg": 10.0,
+        "vitamin_a_ug_rae": 0.0,
+        "vitamin_c_mg": 0.0
+      }
+    },
+    {
+      "code": "amata",
+      "name_en": "Milk",
+      "name_rw": "Amata",
+      "description": "Milk.",
+      "category": "dairy",
+      "standard_serving_g": 200.0,
+      "density_g_per_ml": 1.03,
+      "per_100g": {
+        "energy_kcal": 64.0,
+        "protein_g": 3.3,
+        "carbohydrate_g": 4.8,
+        "fat_g": 3.5,
+        "fibre_g": 0.0,
+        "iron_mg": 0.05,
+        "zinc_mg": 0.4,
+        "calcium_mg": 120.0,
+        "vitamin_a_ug_rae": 45.0,
+        "vitamin_c_mg": 0.0
+      }
+    },
+    {
+      "code": "igi",
+      "name_en": "Egg",
+      "name_rw": "Igi",
+      "description": "Boiled or fried egg.",
+      "category": "protein",
+      "standard_serving_g": 50.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 144.0,
+        "protein_g": 12.6,
+        "carbohydrate_g": 0.8,
+        "fat_g": 9.6,
+        "fibre_g": 0.0,
+        "iron_mg": 1.8,
+        "zinc_mg": 1.3,
+        "calcium_mg": 56.0,
+        "vitamin_a_ug_rae": 160.0,
+        "vitamin_c_mg": 0.0
+      }
+    },
+    {
+      "code": "sambaza",
+      "name_en": "Small dried fish",
+      "name_rw": "Sambaza",
+      "description": "Small dried or fried lake fish.",
+      "category": "protein",
+      "standard_serving_g": 30.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 333.33,
+        "protein_g": 60.0,
+        "carbohydrate_g": 0.0,
+        "fat_g": 10.0,
+        "fibre_g": 0.0,
+        "iron_mg": 6.67,
+        "zinc_mg": 4.0,
+        "calcium_mg": 1500.0,
+        "vitamin_a_ug_rae": 66.67,
+        "vitamin_c_mg": 0.0
+      }
+    },
+    {
+      "code": "karoti",
+      "name_en": "Carrots",
+      "name_rw": "Karoti",
+      "description": "Cooked or raw carrots.",
+      "category": "vegetable",
+      "standard_serving_g": 50.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 40.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 9.6,
+        "fat_g": 0.2,
+        "fibre_g": 2.8,
+        "iron_mg": 0.4,
+        "zinc_mg": 0.2,
+        "calcium_mg": 34.0,
+        "vitamin_a_ug_rae": 840.0,
+        "vitamin_c_mg": 6.0
+      }
+    },
+    {
+      "code": "ibirayi",
+      "name_en": "Irish potatoes",
+      "name_rw": "Ibirayi",
+      "description": "Boiled Irish potatoes.",
+      "category": "staple",
+      "standard_serving_g": 150.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 86.67,
+        "protein_g": 1.87,
+        "carbohydrate_g": 20.0,
+        "fat_g": 0.13,
+        "fibre_g": 1.73,
+        "iron_mg": 0.33,
+        "zinc_mg": 0.27,
+        "calcium_mg": 6.67,
+        "vitamin_a_ug_rae": 0.0,
+        "vitamin_c_mg": 8.0
+      }
+    }
+  ]
+}

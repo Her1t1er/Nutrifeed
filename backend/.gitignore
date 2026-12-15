@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+# Private runtime data - never commit photos of children or model artefacts
+uploads/
+models/
+*.db

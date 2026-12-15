@@ -1,0 +1,5 @@
+{
+  "_comment": "Default class-label order for the initial NutriFeed MobileNetV2 classifier. Index i of the model output corresponds to labels[i]. Every label must be a food_items.code in the catalogue. Each trained model ships its own model_config.json with its label list; this file is the default for the training script and the development mock.",
+  "label_set_version": "initial-5",
+  "labels": ["ubugari", "isombe", "ibishyimbo", "ibijumba", "dodo"]
+}

@@ -1,0 +1,49 @@
+# Local production-like stack: PostgreSQL, Redis, API, Celery worker + scheduler.
+#   cp .env.example .env   (set SECRET_KEY)
+#   docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nutrifeed
+      POSTGRES_PASSWORD: nutrifeed
+      POSTGRES_DB: nutrifeed
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nutrifeed"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+
+  api:
+    build: .
+    env_file: .env
+    environment: &backend-env
+      DATABASE_URL: postgresql+psycopg://nutrifeed:nutrifeed@db:5432/nutrifeed
+      CELERY_BROKER_URL: redis://redis:6379/0
+    volumes: [data:/data]
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+
+  worker:
+    build: .
+    env_file: .env
+    environment: *backend-env
+    volumes: [data:/data]
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=2
+    depends_on: [api]
+
+  scheduler:
+    build: .
+    env_file: .env
+    environment: *backend-env
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  data:

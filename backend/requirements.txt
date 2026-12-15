@@ -1,0 +1,18 @@
+# NutriFeed API runtime dependencies (Python 3.11+).
+# TensorFlow is NOT required to run the API or tests: see requirements-ml.txt to serve a trained model.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0.36,<3
+alembic>=1.14
+psycopg[binary]>=3.2
+pydantic>=2.10,<3
+pydantic-settings>=2.6
+email-validator>=2.2
+argon2-cffi>=23.1
+PyJWT>=2.9
+python-multipart>=0.0.18
+pillow>=11.0
+numpy>=2.0
+celery[redis]>=5.4
+# Optional, only for STORAGE_BACKEND=s3:
+# boto3>=1.35

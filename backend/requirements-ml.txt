@@ -1,0 +1,4 @@
+# Install on a Python version supported by TensorFlow (3.10-3.12 at the time of writing) to load
+# and serve the trained MobileNetV2 model. Also used by training/train_mobilenetv2.py.
+-r requirements.txt
+tensorflow>=2.16,<3

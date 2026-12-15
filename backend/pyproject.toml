@@ -1,0 +1,13 @@
+[project]
+name = "nutrifeed-backend"
+version = "1.0.0"
+description = "NutriFeed API: AI food recognition, user-confirmed nutrition analysis and recommendations"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
