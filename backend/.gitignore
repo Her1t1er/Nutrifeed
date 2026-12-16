@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .env
 # Private runtime data - never commit photos of children or model artefacts
-uploads/
-models/
+# (leading "/" = only backend/uploads and backend/models, not the app/models code package)
+/uploads/
+/models/
 *.db
