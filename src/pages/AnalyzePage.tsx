@@ -14,6 +14,7 @@ import { useData } from '../context/DataContext';
 import { analysisService } from '../api/services';
 import { ApiError } from '../api/http';
 import { IS_DEMO_MODE } from '../api/config';
+import { PendingMealsNotice } from '../components/results/PendingMealsNotice';
 import { ageInMonths } from '../utils/age';
 import { ACCEPTED_TYPES, prefersNativeCamera, prepareImage, type ImageError } from '../utils/image';
 import type { TranslationKey } from '../i18n/en';
@@ -35,7 +36,7 @@ function defaultMealType(): MealType {
 
 export function AnalyzePage() {
   const { t, formatAge } = useI18n();
-  const { status, children, reload, setDraft } = useData();
+  const { status, children, reload, setDraft, pendingMeals } = useData();
   const navigate = useNavigate();
   const [params] = useSearchParams();
 
@@ -112,14 +113,21 @@ export function AnalyzePage() {
     setPhase('analyzing');
     setAnalysisError('');
     try {
-      const draft = await analysisService.analyze({ image: file!, previewUrl: preview, child, mealType });
-      setDraft(draft);
-      navigate('/app/analyze/result');
+      const result = await analysisService.analyze({ image: file!, previewUrl: preview, child, mealType });
+      if (result.kind === 'draft') {
+        setDraft(result.draft);
+        navigate('/app/analyze/result');
+      } else {
+        // API mode: the meal now exists on the server; the next screen asks the user to confirm the foods.
+        void reload();
+        navigate(`/app/meals/${result.mealId}`);
+      }
     } catch (err) {
       setAnalysisError(
         err instanceof ApiError && err.code === 'noFood' ? t('analyze.errNoFood')
           : err instanceof ApiError && err.code === 'network' ? t('error.network')
-            : t('error.generic'),
+            : err instanceof ApiError && err.status && err.status < 500 && err.message ? `${t('analyze.errFailed')} ${err.message}`
+              : t('error.generic'),
       );
       setPhase('error');
     }
@@ -155,6 +163,7 @@ export function AnalyzePage() {
   return (
     <div className="page page-narrow">
       <PageHeader title={t('analyze.title')} subtitle={t('analyze.subtitle')} />
+      {pendingMeals.length > 0 && <PendingMealsNotice />}
 
       <ol className="stepper" aria-label="Steps">
         {[t('analyze.step1'), t('analyze.step2'), t('analyze.step3')].map((label, i) => {

@@ -45,6 +45,13 @@ def test_multiple_food_meal_and_units(client, parent):
     # stored and retrievable
     again = client.get(f"{API}/meals/{mid}/nutrition", headers=parent).json()
     assert again["totals"] == totals
+    # the history list carries what the frontend needs to draw summaries without N detail requests
+    item = client.get(f"{API}/meals", headers=parent).json()["items"][0]
+    assert item["totals"] == totals and item["category"] == detail["classification"]["category"]
+    assert {f["food_code"]: f["quantity_grams"] for f in item["foods"]} == {"ubugari": 150, "ibishyimbo": 100,
+                                                                             "isombe": 50}
+    assert item["child_age_months"] == detail["child_age_months"]
+    assert item["image_url"].startswith(f"{API}/meals/{mid}/image?token=")
 
 
 def test_millilitres_need_a_density(client, parent):

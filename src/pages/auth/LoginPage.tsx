@@ -10,7 +10,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { useAuth } from '../../context/AuthContext';
 import { IS_DEMO_MODE } from '../../api/config';
 import { ApiError } from '../../api/http';
-import { hasErrors, isValidContact } from '../../utils/validation';
+import { hasErrors, isValidContact, isValidEmail } from '../../utils/validation';
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -28,8 +28,8 @@ export function LoginPage() {
 
   const validate = () => {
     const e = {
-      contact: !contact.trim() ? t('error.required') : !isValidContact(contact) ? t('error.contact') : undefined,
-      password: !password ? t('error.required') : password.length < 6 ? t('error.passwordShort') : undefined,
+      contact: !contact.trim() ? t('error.required') : !(IS_DEMO_MODE ? isValidContact(contact) : isValidEmail(contact)) ? (IS_DEMO_MODE ? t('error.contact') : t('error.email')) : undefined,
+      password: !password ? t('error.required') : IS_DEMO_MODE && password.length < 6 ? t('error.passwordShort') : undefined,
     };
     setErrors(e);
     return !hasErrors(e);
@@ -56,8 +56,8 @@ export function LoginPage() {
       {IS_DEMO_MODE && <Alert kind="info" icon={<Info size={18} />}>{t('auth.demoHint')}</Alert>}
       {formError && <Alert kind="error">{formError}</Alert>}
       <form onSubmit={onSubmit} noValidate className="form-stack">
-        <Field label={t('auth.contact')} error={errors.contact}>
-          <input className="input" type="text" inputMode="email" autoComplete="username" placeholder={t('auth.contactPlaceholder')}
+        <Field label={IS_DEMO_MODE ? t('auth.contact') : t('auth.email')} error={errors.contact}>
+          <input className="input" type="text" inputMode="email" autoComplete="username" placeholder={IS_DEMO_MODE ? t('auth.contactPlaceholder') : t('auth.emailPlaceholder')}
             value={contact} onChange={(e) => setContact(e.target.value)} />
         </Field>
         <Field label={t('auth.password')} error={errors.password}>

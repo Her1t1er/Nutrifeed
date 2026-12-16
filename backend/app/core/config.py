@@ -89,6 +89,15 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
 
     # ----------------------------------------------------------------------
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _psycopg_driver(cls, v: str) -> str:
+        """Hosted databases (Neon, Supabase, Render...) give ``postgres://`` URLs; use the installed psycopg 3 driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("storage_dir", "model_dir", mode="after")
     @classmethod
     def _absolute(cls, v: Path) -> Path:

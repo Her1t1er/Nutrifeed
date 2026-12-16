@@ -1,14 +1,15 @@
+import { hasNutrient } from '../utils/nutrition';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import type { MealAnalysis } from '../types';
-import { FOODS } from '../data/foods';
+import { foodInfo } from '../data/foods';
 import { useI18n } from '../i18n/I18nContext';
 import { useData } from '../context/DataContext';
 import { MealThumb } from './ui/MealThumb';
 import { CategoryBadge, Badge } from './ui/Badges';
 
 export function foodList(meal: Pick<MealAnalysis, 'foods'>) {
-  return meal.foods.map((f) => FOODS[f.key].localName).join(', ');
+  return meal.foods.map((f) => foodInfo(f.key).localName).join(', ');
 }
 
 export function MealListItem({ meal, showChild = true }: { meal: MealAnalysis; showChild?: boolean }) {
@@ -31,7 +32,7 @@ export function MealListItem({ meal, showChild = true }: { meal: MealAnalysis; s
           </div>
           <div className="meal-item-bottom">
             <CategoryBadge category={meal.category} size="sm" />
-            <span className="meal-item-kcal">{formatNumber(meal.totals.kcal)} kcal</span>
+            <span className="meal-item-kcal">{hasNutrient(meal, 'kcal') ? `${formatNumber(meal.totals.kcal)} kcal` : '—'}</span>
           </div>
         </div>
         <ChevronRight size={20} className="meal-item-chev" aria-hidden />

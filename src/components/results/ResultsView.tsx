@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   Apple, Beef, Wheat, Check, X, Plus, Trash2, Lightbulb, FlaskConical, Info, Flame, AlertTriangle, CalendarDays, Utensils,
+  ThumbsUp, ListChecks,
 } from 'lucide-react';
 import { Card, CardHeader } from '../ui/Card';
 import { Badge, CATEGORY_ICONS } from '../ui/Badges';
@@ -10,10 +11,10 @@ import { Button } from '../ui/Button';
 import { MealThumb } from '../ui/MealThumb';
 import { FoodIllustration } from '../food/FoodIllustration';
 import { useI18n } from '../../i18n/I18nContext';
-import { FOODS, FOOD_KEYS } from '../../data/foods';
+import { FOOD_KEYS, foodInfo } from '../../data/foods';
 import { groupCoverage, mealTargets } from '../../utils/nutrition';
 import type { AnalysisDraft, Child, FoodKey, MealAnalysis, RecognizedFood } from '../../types';
-import type { TranslationKey } from '../../i18n/en';
+import { en, type TranslationKey } from '../../i18n/en';
 
 const LOW_CONFIDENCE = 0.65;
 
@@ -29,7 +30,9 @@ interface Props {
 export function ResultsView({ meal, child, editable, onFoodsChange, actions, statusBadge }: Props) {
   const { t, formatAge, formatDate, formatNumber, lang } = useI18n();
   const targets = mealTargets(meal.childAgeMonths);
+  const missing = new Set(meal.missingNutrients ?? []);
   const kcalPct = Math.round((meal.totals.kcal / targets.kcal) * 100);
+  const insights = meal.insights;
   const coverage = groupCoverage(meal.foods);
   const CatIcon = CATEGORY_ICONS[meal.category];
   const [addKey, setAddKey] = useState<FoodKey | ''>('');
@@ -59,6 +62,9 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
       {meal.source === 'demo' && (
         <div className="demo-ribbon" role="note"><FlaskConical size={20} aria-hidden /><span>{t('results.demoLabel')}</span></div>
       )}
+      {insights?.isMock && (
+        <div className="demo-ribbon" role="note"><FlaskConical size={20} aria-hidden /><span>{t('results.mockLabel')}</span></div>
+      )}
 
       {/* Summary */}
       <Card className={`result-summary cat-bg-${meal.category}`}>
@@ -75,7 +81,7 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
             <CatIcon size={40} aria-hidden className={`cat-icon-${meal.category}`} />
             <div>
               <p className="result-rating-title">{t(`category.${meal.category}`)}</p>
-              <p className="result-rating-desc">{t(`category.${meal.category}.desc` as TranslationKey)}</p>
+              <p className="result-rating-desc">{insights?.explanation ?? t(`category.${meal.category}.desc` as TranslationKey)}</p>
             </div>
           </div>
           <CategoryScale value={meal.category} />
@@ -89,7 +95,7 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
           {meal.foods.length === 0 ? <Alert kind="warning">{t('results.noFoods')}</Alert> : (
             <ul className="food-cards">
               {meal.foods.map((f) => {
-                const info = FOODS[f.key];
+                const info = foodInfo(f.key);
                 const low = f.confidence !== null && f.confidence < LOW_CONFIDENCE;
                 const conf = f.confidence !== null ? Math.round(f.confidence * 100) : 0;
                 return (
@@ -98,7 +104,11 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
                     <div className="food-card-body">
                       <strong className="food-name">{info.localName}</strong>
                       {lang === 'en' && <span className="food-en">{info.englishName}</span>}
-                      <span className="food-portion">{t('results.portion', { n: formatNumber(f.servings, 1) })} · ~{Math.round(info.servingGrams * f.servings)} g</span>
+                      <span className="food-portion">
+                        {f.grams === undefined
+                          ? <>{t('results.portion', { n: formatNumber(f.servings, 1) })} · ~{Math.round(info.servingGrams * f.servings)} g</>
+                          : f.grams === null ? t('results.portionUnknown') : t('results.portionGrams', { g: formatNumber(f.grams) })}
+                      </span>
                       {f.confidence === null ? (
                         <Badge tone="orange">{t('results.addedByYou')}</Badge>
                       ) : (
@@ -119,6 +129,9 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
               })}
             </ul>
           )}
+          {insights && insights.unsupportedFoods.length > 0 && (
+            <Alert kind="warning" icon={<AlertTriangle size={18} />}>{t('results.unsupported', { foods: insights.unsupportedFoods.join(', ') })}</Alert>
+          )}
           {editable && (
             <div className="food-edit">
               <p className="muted"><Info size={16} aria-hidden /> {t('results.editHint')}</p>
@@ -126,7 +139,7 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
                 <label htmlFor="add-food" className="sr-only">{t('results.addFood')}</label>
                 <select id="add-food" className="input" value={addKey} onChange={(e) => setAddKey(e.target.value as FoodKey)}>
                   <option value="">{t('results.addFoodSelect')}</option>
-                  {available.map((k) => <option key={k} value={k}>{FOODS[k].localName}{lang === 'en' ? ` — ${FOODS[k].englishName}` : ''}</option>)}
+                  {available.map((k) => <option key={k} value={k}>{foodInfo(k).localName}{lang === 'en' ? ` — ${foodInfo(k).englishName}` : ''}</option>)}
                 </select>
                 <Button variant="secondary" icon={<Plus size={18} aria-hidden />} onClick={addFood} disabled={!addKey}>{t('results.addFoodButton')}</Button>
               </div>
@@ -140,8 +153,10 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
           <div className="kcal-hero">
             <span className="kcal-icon" aria-hidden><Flame size={28} /></span>
             <div>
-              <p className="kcal-value">{formatNumber(meal.totals.kcal)} <span>kcal</span></p>
-              <p className="muted">{t('results.kcalOfTarget', { p: kcalPct })}</p>
+              {missing.has('kcal') ? <p className="kcal-value">{t('results.notAvailable')}</p> : <>
+                <p className="kcal-value">{formatNumber(meal.totals.kcal)} <span>kcal</span></p>
+                <p className="muted">{t('results.kcalOfTarget', { p: kcalPct })}</p>
+              </>}
             </div>
           </div>
 
@@ -154,8 +169,10 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
               <li key={key}>
                 <span className={`macro-swatch ${cls}`} aria-hidden><Icon size={14} /></span>
                 <span className="macro-name">{t(`nutrient.${key}`)}</span>
-                <strong>{formatNumber(grams, 1)} g</strong>
-                <span className="muted">{pct}% kcal</span>
+                {missing.has(key) ? <strong>{t('results.notAvailable')}</strong> : <>
+                  <strong>{formatNumber(grams, 1)} g</strong>
+                  <span className="muted">{pct}% kcal</span>
+                </>}
               </li>
             ))}
           </ul>
@@ -163,6 +180,14 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
           <h3 className="sub-title">{t('results.micros')}</h3>
           <ul className="micro-list">
             {micros.map(({ key, unit }) => {
+              if (missing.has(key)) {
+                return (
+                  <li key={key}>
+                    <div className="micro-row"><span>{t(`nutrient.${key}`)}</span><strong>{t('results.notAvailable')}</strong></div>
+                    <Meter value={0} tone="gray" label={t('results.notAvailable')} />
+                  </li>
+                );
+              }
               const pct = Math.round((meal.totals[key] / targets[key]) * 100);
               const tone = pct >= 80 ? 'green' : pct >= 40 ? 'orange' : 'red';
               return (
@@ -208,8 +233,13 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
               <li key={r.key} className={`rec rec-${r.priority}`}>
                 <span className="rec-icon" aria-hidden><Lightbulb size={18} /></span>
                 <div>
-                  <strong>{t(`rec.${r.key}.title` as TranslationKey)}</strong>
-                  <p>{t(`rec.${r.key}.body` as TranslationKey)}</p>
+                  {`rec.${r.key}.title` in en || !r.title ? <>
+                    <strong>{t(`rec.${r.key}.title` as TranslationKey)}</strong>
+                    <p>{t(`rec.${r.key}.body` as TranslationKey)}</p>
+                  </> : <>
+                    <strong>{r.title}</strong>
+                    <p>{r.body}</p>
+                  </>}
                 </div>
               </li>
             ))}
@@ -217,7 +247,24 @@ export function ResultsView({ meal, child, editable, onFoodsChange, actions, sta
         </Card>
       </div>
 
-      <Alert kind="info" icon={<Info size={18} />}>{t('results.estimateNote')}</Alert>
+      {insights && (insights.strengths.length > 0 || insights.gaps.length > 0 || insights.limitations.length > 0) && (
+        <Card className="results-insights">
+          {insights.strengths.length > 0 && <>
+            <h3 className="sub-title"><ThumbsUp size={18} aria-hidden /> {t('results.strengths')}</h3>
+            <ul className="insight-list">{insights.strengths.map((x) => <li key={x}>{x}</li>)}</ul>
+          </>}
+          {insights.gaps.length > 0 && <>
+            <h3 className="sub-title"><ListChecks size={18} aria-hidden /> {t('results.gaps')}</h3>
+            <ul className="insight-list">{insights.gaps.map((x) => <li key={x}>{x}</li>)}</ul>
+          </>}
+          {insights.limitations.length > 0 && <>
+            <h3 className="sub-title"><AlertTriangle size={18} aria-hidden /> {t('results.limitations')}</h3>
+            <ul className="insight-list">{insights.limitations.map((x) => <li key={x}>{x}</li>)}</ul>
+          </>}
+        </Card>
+      )}
+
+      <Alert kind="info" icon={<Info size={18} />}>{meal.source === 'api' ? t('results.serverEstimateNote') : t('results.estimateNote')}</Alert>
 
       <div className="results-actions">{actions}</div>
     </div>

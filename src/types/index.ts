@@ -21,9 +21,12 @@ export interface Child {
   /** Optional free-text notes, e.g. allergies or school/class. */
   notes?: string;
   createdAt: string;
+  /** API mode: false when the child was shared with this user by someone else. */
+  isOwner?: boolean;
 }
 
-export type FoodKey =
+/** Foods with built-in names and illustrations. The backend catalogue can add others (see `foodInfo`). */
+export type KnownFoodKey =
   | 'ubugari'
   | 'isombe'
   | 'ibishyimbo'
@@ -37,6 +40,9 @@ export type FoodKey =
   | 'sambaza'
   | 'karoti'
   | 'ibirayi';
+
+/** A food code: one of the known foods, or a code from the backend catalogue. */
+export type FoodKey = KnownFoodKey | (string & {});
 
 export type FoodGroup = 'staple' | 'protein' | 'vegetable' | 'fruit' | 'dairy';
 
@@ -55,6 +61,8 @@ export interface Nutrients {
 
 export interface FoodInfo {
   key: FoodKey;
+  /** Backend catalogue id (API mode only). */
+  id?: string;
   /** Name in Kinyarwanda (used as the primary display name). */
   localName: string;
   englishName: string;
@@ -70,9 +78,12 @@ export interface RecognizedFood {
   confidence: number | null;
   /** Estimated portion in servings (1 = one typical child serving). */
   servings: number;
+  /** API mode: the portion the user entered, converted to grams by the backend. */
+  grams?: number | null;
 }
 
-export type NutritionCategory = 'balanced' | 'needs_improvement' | 'limited';
+/** `not_applicable` comes from the backend when the meal cannot be rated (e.g. missing nutrient data). */
+export type NutritionCategory = 'balanced' | 'needs_improvement' | 'limited' | 'not_applicable';
 
 export type RecommendationKey =
   | 'addProtein'
@@ -83,11 +94,16 @@ export type RecommendationKey =
   | 'portionLarge'
   | 'under2Energy'
   | 'addFruit'
-  | 'keepGoing';
+  | 'keepGoing'
+  | 'addPortionInfo'
+  | 'talkToHealthWorker';
 
 export interface Recommendation {
-  key: RecommendationKey;
+  key: RecommendationKey | (string & {});
   priority: 'high' | 'medium' | 'low';
+  /** API mode: text from the backend, used when the app has no translation for `key`. */
+  title?: string;
+  body?: string;
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -110,6 +126,33 @@ export interface MealAnalysis {
   source: AnalysisSource;
   /** True for records that ship with the app as sample data. */
   isSample?: boolean;
+  /** API mode: nutrients the backend could not calculate (shown as "not available", never as 0). */
+  missingNutrients?: (keyof Nutrients)[];
+  /** API mode: explanations from the backend, in the language they were requested in. */
+  insights?: MealInsights;
+}
+
+export interface MealInsights {
+  lang: Lang;
+  explanation?: string;
+  strengths: string[];
+  gaps: string[];
+  limitations: string[];
+  disclaimer?: string;
+  /** Foods the user said were on the plate but are not in the catalogue (not counted in nutrients). */
+  unsupportedFoods: string[];
+  /** The photo was "recognised" by the mock model — predictions were not real. */
+  isMock: boolean;
+}
+
+/** API mode: a meal whose foods or portions have not been confirmed yet (no nutrition, no rating). */
+export interface PendingMeal {
+  id: string;
+  childId: string;
+  childName: string;
+  mealType: MealType;
+  createdAt: string;
+  status: string;
 }
 
 /** An analysis that has been produced but not saved yet. */

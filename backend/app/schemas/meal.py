@@ -11,6 +11,13 @@ from app.schemas.nutrition import ClassificationOut, NutritionOut, Recommendatio
 from app.schemas.recognition import ConfirmedFoodOut, PredictionOut
 
 
+class MealSummaryFoodOut(BaseModel):
+    food_code: str
+    name_en: str
+    name_rw: str | None
+    quantity_grams: float | None
+
+
 class MealSummaryOut(BaseModel):
     id: uuid.UUID
     child_id: uuid.UUID
@@ -19,11 +26,15 @@ class MealSummaryOut(BaseModel):
     meal_date: datetime
     status: MealStatus
     recognition_status: RecognitionStatus
+    child_age_months: int
     confirmed_foods: list[str]
+    foods: list[MealSummaryFoodOut]
     category: str | None
     energy_kcal: float | None
+    totals: dict[str, float | None] | None
     nutrition_complete: bool | None
     has_image: bool
+    image_url: str | None
     consent_status: str
     created_at: datetime
 

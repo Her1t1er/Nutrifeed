@@ -59,7 +59,7 @@ def list_meals(user: CurrentUser, db: DB, child_id: uuid.UUID | None = None, dat
     """Meal history for the children you can access, newest first."""
     rows, total = meal_service.list_for_user(db, user, child_id=child_id, date_from=date_from, date_to=date_to,
                                              status=status, limit=limit, offset=offset)
-    return Page(items=[meal_summary_out(m) for m in rows], total=total, limit=limit, offset=offset)
+    return Page(items=[meal_summary_out(m, user) for m in rows], total=total, limit=limit, offset=offset)
 
 
 @router.get("/{meal_id}", response_model=MealDetailOut)

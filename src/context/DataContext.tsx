@@ -2,7 +2,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
 } from 'react';
 import { childService, mealService, type ChildInput } from '../api/services';
-import type { AnalysisDraft, Child, MealAnalysis } from '../types';
+import type { AnalysisDraft, Child, MealAnalysis, PendingMeal } from '../types';
 import { useAuth } from './AuthContext';
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
@@ -11,12 +11,16 @@ interface DataValue {
   status: Status;
   children: Child[];
   meals: MealAnalysis[];
+  /** API mode: meals uploaded but not confirmed yet. */
+  pendingMeals: PendingMeal[];
   reload: () => Promise<void>;
   createChild: (i: ChildInput) => Promise<Child>;
   updateChild: (id: string, i: ChildInput) => Promise<Child>;
   removeChild: (id: string) => Promise<void>;
   saveMeal: (d: AnalysisDraft) => Promise<{ meal: MealAnalysis; imageDropped: boolean }>;
   removeMeal: (id: string) => Promise<void>;
+  /** API mode: puts a meal the server just completed into the lists (replacing any older copy). */
+  upsertMeal: (m: MealAnalysis) => void;
   childById: (id: string) => Child | undefined;
   /** The latest unsaved analysis (kept in memory between the analyze and results pages). */
   draft: AnalysisDraft | null;
@@ -30,6 +34,7 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('idle');
   const [children, setChildren] = useState<Child[]>([]);
   const [meals, setMeals] = useState<MealAnalysis[]>([]);
+  const [pendingMeals, setPendingMeals] = useState<PendingMeal[]>([]);
   const [draft, setDraft] = useState<AnalysisDraft | null>(null);
 
   const reload = useCallback(async () => {
@@ -37,7 +42,8 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
     try {
       const [c, m] = await Promise.all([childService.list(), mealService.list()]);
       setChildren(c);
-      setMeals(m);
+      setMeals(m.meals);
+      setPendingMeals(m.pending);
       setStatus('ready');
     } catch {
       setStatus('error');
@@ -46,7 +52,7 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
 
   useEffect(() => {
     if (user) void reload();
-    else { setChildren([]); setMeals([]); setDraft(null); setStatus('idle'); }
+    else { setChildren([]); setMeals([]); setPendingMeals([]); setDraft(null); setStatus('idle'); }
   }, [user, reload]);
 
   const createChild = useCallback(async (i: ChildInput) => {
@@ -63,6 +69,7 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
     await childService.remove(id);
     setChildren((prev) => prev.filter((x) => x.id !== id));
     setMeals((prev) => prev.filter((m) => m.childId !== id));
+    setPendingMeals((prev) => prev.filter((m) => m.childId !== id));
   }, []);
   const saveMeal = useCallback(async (d: AnalysisDraft) => {
     const res = await mealService.save(d);
@@ -72,12 +79,17 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
   const removeMeal = useCallback(async (id: string) => {
     await mealService.remove(id);
     setMeals((prev) => prev.filter((m) => m.id !== id));
+    setPendingMeals((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+  const upsertMeal = useCallback((meal: MealAnalysis) => {
+    setMeals((prev) => [meal, ...prev.filter((m) => m.id !== meal.id)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    setPendingMeals((prev) => prev.filter((m) => m.id !== meal.id));
   }, []);
   const childById = useCallback((id: string) => children.find((c) => c.id === id), [children]);
 
   const value = useMemo<DataValue>(() => ({
-    status, children, meals, reload, createChild, updateChild, removeChild, saveMeal, removeMeal, childById, draft, setDraft,
-  }), [status, children, meals, reload, createChild, updateChild, removeChild, saveMeal, removeMeal, childById, draft]);
+    status, children, meals, pendingMeals, reload, createChild, updateChild, removeChild, saveMeal, removeMeal, upsertMeal, childById, draft, setDraft,
+  }), [status, children, meals, pendingMeals, reload, createChild, updateChild, removeChild, saveMeal, removeMeal, upsertMeal, childById, draft]);
 
   return <DataContext.Provider value={value}>{node}</DataContext.Provider>;
 }

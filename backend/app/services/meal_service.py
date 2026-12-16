@@ -14,6 +14,7 @@ from app.database.base import ensure_utc, utcnow
 from app.models.child import Child
 from app.models.enums import MealStatus, MealType, RecognitionStatus
 from app.models.meal import MealRecord
+from app.models.recognition import ConfirmedFood
 from app.models.user import User
 from app.services import audit_service, consent_service, image_service, recognition_service
 from app.services.child_service import age_in_months
@@ -71,7 +72,10 @@ def list_for_user(db: Session, user: User, *, child_id: uuid.UUID | None, date_f
     if status:
         stmt = stmt.where(MealRecord.status == status)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = db.scalars(stmt.options(selectinload(MealRecord.confirmed_foods), selectinload(MealRecord.child))
+    rows = db.scalars(stmt.options(selectinload(MealRecord.confirmed_foods).selectinload(ConfirmedFood.portion),
+                                   selectinload(MealRecord.child), selectinload(MealRecord.image),
+                                   selectinload(MealRecord.nutrition), selectinload(MealRecord.classification),
+                                   selectinload(MealRecord.consent))
                       .order_by(MealRecord.meal_date.desc(), MealRecord.id).limit(limit).offset(offset)).all()
     return list(rows), total
 

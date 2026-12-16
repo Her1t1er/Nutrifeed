@@ -10,9 +10,9 @@ import { FoodIllustration, MealPlate } from '../components/food/FoodIllustration
 import { useI18n } from '../i18n/I18nContext';
 import { useAuth } from '../context/AuthContext';
 import { FOODS } from '../data/foods';
-import type { FoodKey } from '../types';
+import type { KnownFoodKey } from '../types';
 
-const SHOWCASE: FoodKey[] = ['ubugari', 'isombe', 'ibishyimbo', 'ibijumba', 'dodo', 'igitoki', 'sambaza', 'avoka'];
+const SHOWCASE: KnownFoodKey[] = ['ubugari', 'isombe', 'ibishyimbo', 'ibijumba', 'dodo', 'igitoki', 'sambaza', 'avoka'];
 
 export function LandingPage() {
   const { t, lang } = useI18n();

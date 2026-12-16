@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { averageNutrient } from '../utils/nutrition';
 import { Camera, ClipboardList, Flame, Lightbulb, ShieldCheck, CalendarDays, Plus, ChevronRight } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader';
 import { ButtonLink } from '../components/ui/Button';
@@ -23,7 +24,7 @@ export function DashboardPage() {
   const thisWeek = meals.filter((m) => new Date(m.createdAt).getTime() >= weekAgo).length;
   const balanced = meals.filter((m) => m.category === 'balanced').length;
   const balancedPct = meals.length ? Math.round((balanced / meals.length) * 100) : 0;
-  const avgKcal = meals.length ? Math.round(meals.reduce((s, m) => s + m.totals.kcal, 0) / meals.length) : 0;
+  const avgKcal = Math.round(averageNutrient(meals, 'kcal'));
 
   return (
     <div className="page">

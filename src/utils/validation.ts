@@ -8,6 +8,8 @@ export function isValidContact(v: string): boolean {
   return RW_PHONE.test(s.replace(/[\s-]/g, ''));
 }
 
+export const isValidEmail = (v: string) => EMAIL.test(v.trim());
+
 export type Errors<T> = Partial<Record<keyof T, string>>;
 
 export const hasErrors = (e: Record<string, string | undefined>) => Object.values(e).some(Boolean);

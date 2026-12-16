@@ -1,4 +1,4 @@
-import type { FoodInfo, FoodKey } from '../types';
+import type { FoodGroup, FoodInfo, FoodKey, KnownFoodKey } from '../types';
 
 /**
  * Reference nutrient values per typical child serving.
@@ -7,7 +7,7 @@ import type { FoodInfo, FoodKey } from '../types';
  * tables for demonstration purposes. They must be reviewed by a nutrition expert
  * and replaced with values from the backend / Rwanda food composition data before use.
  */
-export const FOODS: Record<FoodKey, FoodInfo> = {
+export const FOODS: Record<KnownFoodKey, FoodInfo> = {
   ubugari: {
     key: 'ubugari', localName: 'Ubugari', englishName: 'Cassava/maize stiff porridge', group: 'staple', servingGrams: 150,
     perServing: { kcal: 240, protein: 1.5, carbs: 58, fat: 0.4, fiber: 2, iron: 0.5, vitaminA: 0, vitaminC: 4, calcium: 25, zinc: 0.3 },
@@ -62,4 +62,37 @@ export const FOODS: Record<FoodKey, FoodInfo> = {
   },
 };
 
-export const FOOD_KEYS = Object.keys(FOODS) as FoodKey[];
+export const FOOD_KEYS = Object.keys(FOODS) as KnownFoodKey[];
+
+/** API mode: the backend food catalogue (names and ids), keyed by food code. */
+const catalogue = new Map<string, FoodInfo>();
+
+export interface CatalogueEntry { id: string; code: string; nameEn: string; nameRw: string | null; group: string; servingGrams: number | null }
+
+const GROUPS: FoodGroup[] = ['staple', 'protein', 'vegetable', 'fruit', 'dairy'];
+
+/** Registers backend foods so names/groups come from the server. Nutrients are never taken from here. */
+export function registerCatalogue(entries: CatalogueEntry[]) {
+  for (const e of entries) {
+    const known = (FOODS as Record<string, FoodInfo | undefined>)[e.code];
+    catalogue.set(e.code, {
+      key: e.code,
+      id: e.id,
+      localName: e.nameRw || e.nameEn,
+      englishName: e.nameEn,
+      group: GROUPS.includes(e.group as FoodGroup) ? (e.group as FoodGroup) : known?.group ?? 'staple',
+      servingGrams: e.servingGrams ?? known?.servingGrams ?? 0,
+      perServing: known?.perServing ?? { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, iron: 0, vitaminA: 0, vitaminC: 0, calcium: 0, zinc: 0 },
+    });
+  }
+}
+
+/** Names and group of any food code: backend catalogue first, then built-in data, then a neutral fallback. */
+export function foodInfo(key: FoodKey): FoodInfo {
+  return catalogue.get(key)
+    ?? (FOODS as Record<string, FoodInfo | undefined>)[key]
+    ?? {
+      key, localName: key, englishName: key, group: 'staple', servingGrams: 0,
+      perServing: { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, iron: 0, vitaminA: 0, vitaminC: 0, calcium: 0, zinc: 0 },
+    };
+}

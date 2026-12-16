@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { setAuthLostHandler } from '../api/http';
 import { authService, type LoginInput, type RegisterInput } from '../api/services';
 import type { User } from '../types';
 
@@ -16,6 +17,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (i: LoginInput) => setUser(await authService.login(i)), []);
   const register = useCallback(async (i: RegisterInput) => setUser(await authService.register(i)), []);
   const logout = useCallback(() => { authService.logout(); setUser(null); }, []);
+  // The server session expired and could not be renewed: return to the sign-in screen.
+  useEffect(() => {
+    setAuthLostHandler(() => { authService.logout(); setUser(null); });
+    return () => setAuthLostHandler(null);
+  }, []);
   const value = useMemo(() => ({ user, login, register, logout }), [user, login, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

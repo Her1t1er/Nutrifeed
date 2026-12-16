@@ -1,3 +1,4 @@
+import { hasNutrient } from '../utils/nutrition';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Camera, FilterX, ChevronRight, Search } from 'lucide-react';
@@ -104,7 +105,7 @@ export function HistoryPage() {
                       {foodList(m)}
                       {m.isSample && <> <Badge>{t('common.sample')}</Badge></>}
                     </td>
-                    <td className="num">{formatNumber(m.totals.kcal)} kcal</td>
+                    <td className="num">{hasNutrient(m, 'kcal') ? `${formatNumber(m.totals.kcal)} kcal` : '—'}</td>
                     <td><CategoryBadge category={m.category} size="sm" /></td>
                     <td>
                       <Link to={`/app/meals/${m.id}`} className="btn btn-secondary btn-sm">

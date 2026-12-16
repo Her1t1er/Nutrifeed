@@ -1,4 +1,5 @@
 import { Languages } from 'lucide-react';
+import { authService } from '../../api/services';
 import { useI18n } from '../../i18n/I18nContext';
 import type { Lang } from '../../types';
 
@@ -14,7 +15,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
     <div className="lang-switch" role="group" aria-label={t('common.language')}>
       {!compact && <Languages size={18} aria-hidden className="lang-icon" />}
       {OPTIONS.map((o) => (
-        <button key={o.value} type="button" className={lang === o.value ? 'active' : ''} aria-pressed={lang === o.value} onClick={() => setLang(o.value)} title={o.label} lang={o.value}>
+        <button key={o.value} type="button" className={lang === o.value ? 'active' : ''} aria-pressed={lang === o.value} onClick={() => { setLang(o.value); void authService.setLanguage(o.value).catch(() => undefined); }} title={o.label} lang={o.value}>
           {compact ? o.short : o.label}
         </button>
       ))}

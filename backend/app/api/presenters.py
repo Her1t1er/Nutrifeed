@@ -16,7 +16,7 @@ from app.schemas.child import ChildAge, ChildOut
 from app.schemas.food import (
     DataSourceOut, FoodCategoryOut, FoodDetailOut, FoodNutritionOut, FoodOut, HouseholdMeasureOut,
 )
-from app.schemas.meal import MealDetailOut, MealSummaryOut
+from app.schemas.meal import MealDetailOut, MealSummaryFoodOut, MealSummaryOut
 from app.schemas.nutrition import (
     ClassificationOut, FoodContributionOut, NutritionOut, RecommendationOut, RecommendationsOut,
 )
@@ -150,15 +150,22 @@ def recommendations_out(meal: MealRecord, lang: str) -> RecommendationsOut | Non
                               disclaimer=recommendation_service.DISCLAIMER.get(lang, recommendation_service.DISCLAIMER["en"]))
 
 
-def meal_summary_out(meal: MealRecord) -> MealSummaryOut:
+def meal_summary_out(meal: MealRecord, user: User) -> MealSummaryOut:
+    n = meal.nutrition
     return MealSummaryOut(
         id=meal.id, child_id=meal.child_id, child_name=meal.child.display_name, meal_type=meal.meal_type,
         meal_date=meal.meal_date, status=meal.status, recognition_status=meal.recognition_status,
+        child_age_months=meal.child_age_months,
         confirmed_foods=[cf.food.name_rw or cf.food.name_en for cf in meal.confirmed_foods],
+        foods=[MealSummaryFoodOut(food_code=cf.food.code, name_en=cf.food.name_en, name_rw=cf.food.name_rw,
+                                  quantity_grams=cf.portion.quantity_grams if cf.portion else None)
+               for cf in meal.confirmed_foods],
         category=meal.classification.category.code if meal.classification else None,
-        energy_kcal=meal.nutrition.energy_kcal if meal.nutrition else None,
-        nutrition_complete=meal.nutrition.is_complete if meal.nutrition else None,
-        has_image=meal.image is not None, consent_status=consent_service.consent_summary(meal.consent)["status"],
+        energy_kcal=n.energy_kcal if n else None,
+        totals={k: getattr(n, k) for k in NUTRIENT_UNITS} if n else None,
+        nutrition_complete=n.is_complete if n else None,
+        has_image=meal.image is not None, image_url=image_service.signed_image_path(meal, user),
+        consent_status=consent_service.consent_summary(meal.consent)["status"],
         created_at=meal.created_at)
 
 

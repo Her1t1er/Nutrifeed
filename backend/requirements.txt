@@ -14,5 +14,5 @@ python-multipart>=0.0.18
 pillow>=11.0
 numpy>=2.0
 celery[redis]>=5.4
-# Optional, only for STORAGE_BACKEND=s3:
-# boto3>=1.35
+# For STORAGE_BACKEND=s3 (any S3-compatible store, e.g. Cloudflare R2):
+boto3>=1.35

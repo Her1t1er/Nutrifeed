@@ -1,4 +1,4 @@
-import { FOODS } from '../data/foods';
+import { foodInfo } from '../data/foods';
 import type {
   FoodGroup, Nutrients, NutritionCategory, RecognizedFood, Recommendation,
 } from '../types';
@@ -18,7 +18,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 export function sumNutrients(foods: RecognizedFood[]): Nutrients {
   const total = { ...EMPTY_NUTRIENTS };
   for (const f of foods) {
-    const per = FOODS[f.key].perServing;
+    const per = foodInfo(f.key).perServing;
     (Object.keys(total) as (keyof Nutrients)[]).forEach((k) => {
       total[k] += per[k] * f.servings;
     });
@@ -54,7 +54,7 @@ export function mealTargets(ageMonths: number): MealTargets {
 export interface GroupCoverage { staple: boolean; protein: boolean; vegetablesFruit: boolean }
 
 export function groupCoverage(foods: RecognizedFood[]): GroupCoverage {
-  const groups = new Set<FoodGroup>(foods.map((f) => FOODS[f.key].group));
+  const groups = new Set<FoodGroup>(foods.map((f) => foodInfo(f.key).group));
   return {
     staple: groups.has('staple'),
     protein: groups.has('protein') || groups.has('dairy'),
@@ -76,7 +76,7 @@ export function recommend(foods: RecognizedFood[], totals: Nutrients, ageMonths:
   const recs: Recommendation[] = [];
   const cov = groupCoverage(foods);
   const t = mealTargets(ageMonths);
-  const groups = new Set(foods.map((f) => FOODS[f.key].group));
+  const groups = new Set(foods.map((f) => foodInfo(f.key).group));
 
   if (!cov.protein) recs.push({ key: 'addProtein', priority: 'high' });
   if (!cov.vegetablesFruit) recs.push({ key: 'addVegetables', priority: 'high' });
@@ -100,4 +100,13 @@ export function estimate(foods: RecognizedFood[], ageMonths: number) {
     category: classifyMeal(foods, totals, ageMonths),
     recommendations: recommend(foods, totals, ageMonths),
   };
+}
+
+/** False when the backend could not calculate this nutrient for the meal (it must not be counted as 0). */
+export const hasNutrient = (m: { missingNutrients?: (keyof Nutrients)[] }, k: keyof Nutrients) => !m.missingNutrients?.includes(k);
+
+/** Average of one nutrient over meals, skipping meals where it is unknown. */
+export function averageNutrient(meals: { totals: Nutrients; missingNutrients?: (keyof Nutrients)[] }[], k: keyof Nutrients): number {
+  const known = meals.filter((m) => hasNutrient(m, k));
+  return known.length ? known.reduce((sum, m) => sum + m.totals[k], 0) / known.length : 0;
 }

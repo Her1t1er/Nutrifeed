@@ -1,0 +1,73 @@
+# NutriFeed production stack for one Linux server.
+#   cp deploy/.env.example deploy/.env      # then fill in every value
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+#
+# Only the "web" service (Caddy) is reachable from the internet. It serves the frontend, forwards /api to the
+# backend and gets HTTPS certificates from Let's Encrypt automatically.
+name: nutrifeed
+
+x-backend: &backend
+  build: ../backend
+  env_file: .env
+  environment:
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+psycopg://nutrifeed:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/nutrifeed
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/1
+    CORS_ORIGINS: https://${DOMAIN:?set DOMAIN}
+    FRONTEND_URL: https://${DOMAIN}
+    # The API sits behind Caddy: trust its X-Forwarded-For so rate limits count real users, not the proxy.
+    FORWARDED_ALLOW_IPS: "*"
+  volumes: [data:/data]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nutrifeed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: nutrifeed
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nutrifeed"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+
+  worker:
+    <<: *backend
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=2
+    depends_on: [api]
+
+  scheduler:
+    <<: *backend
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    depends_on: [api]
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes: [caddy_data:/data, caddy_config:/config]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  data:
+  caddy_data:
+  caddy_config:

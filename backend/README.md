@@ -220,17 +220,17 @@ version TensorFlow supports (3.10–3.12 at the time of writing).
 
 ---
 
-## 8. Connecting the existing frontend
+## 8. Connecting the frontend
 
-The frontend (`../src/api/services.ts`) was written against an earlier, simpler contract
-(`docs/API_CONTRACT.md`). To use this backend, set `VITE_API_BASE_URL=http://localhost:8000/api/v1` and
-update the service layer:
+The React frontend in the repository root is wired to this API (see `../docs/API_CONTRACT.md`).
 
-* auth: send `email` (not `contact`) and `full_name`; store `access_token` + `refresh_token`; read errors from
-  `error.message`.
-* children: `display_name` / `date_of_birth` instead of `name` / `birthDate`; lists are paginated (`items`).
-* analysis is now multi-step: `POST /meals/analyze` → show `predictions` + full `GET /foods` list →
-  `POST /meals/{id}/confirm` → `POST /meals/{id}/portions` → `POST /meals/{id}/nutrition/calculate`.
-  The record is saved server-side, so the old `POST /meals` "save" call is no longer needed.
-* show `notices` (especially the mock and single-label notices) and the `limitations` lists.
-* photos: use the signed `image_url` (relative to the API host) in `<img src>`.
+```bash
+# terminal 1: backend
+cd backend && uvicorn app.main:app --reload            # http://localhost:8000
+# terminal 2: frontend
+echo "VITE_API_BASE_URL=http://localhost:8000/api/v1" > ../.env.local
+cd .. && npm run dev                                   # http://localhost:5173
+```
+
+`CORS_ORIGINS` must include the frontend's address (the default is `http://localhost:5173`). If
+`VITE_API_BASE_URL` is empty, the frontend stays in demonstration mode and makes no calls to this backend.

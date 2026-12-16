@@ -1,5 +1,5 @@
 import type { FoodKey } from '../../types';
-import { FOODS } from '../../data/foods';
+import { foodInfo } from '../../data/foods';
 import { FoodArt } from './FoodArt';
 
 const TINT: Record<string, string> = {
@@ -8,7 +8,7 @@ const TINT: Record<string, string> = {
 
 /** A food illustration on a soft tinted circle. Decorative unless `title` is given. */
 export function FoodIllustration({ food, size = 56, title }: { food: FoodKey; size?: number; title?: string }) {
-  const bg = TINT[FOODS[food].group];
+  const bg = TINT[foodInfo(food).group];
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} className="food-illustration">
       {title && <title>{title}</title>}

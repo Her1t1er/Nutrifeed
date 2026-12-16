@@ -12,8 +12,9 @@ import { BarList } from '../components/charts/BarList';
 import { FoodIllustration } from '../components/food/FoodIllustration';
 import { useI18n } from '../i18n/I18nContext';
 import { useData } from '../context/DataContext';
-import { FOODS } from '../data/foods';
-import type { FoodKey, MealAnalysis, NutritionCategory } from '../types';
+import { foodInfo } from '../data/foods';
+import type { FoodKey, MealAnalysis, Nutrients, NutritionCategory } from '../types';
+import { averageNutrient, hasNutrient } from '../utils/nutrition';
 
 type Period = '4w' | '3m' | 'all';
 const CATS: NutritionCategory[] = ['balanced', 'needs_improvement', 'limited'];
@@ -48,7 +49,7 @@ export function ReportsPage() {
         weeks.find((w) => w.start.getTime() === ws)?.meals.push(m);
       });
     }
-    const avg = (arr: MealAnalysis[], f: (m: MealAnalysis) => number) => (arr.length ? arr.reduce((s, m) => s + f(m), 0) / arr.length : 0);
+    const avg = (arr: MealAnalysis[], k: keyof Nutrients) => averageNutrient(arr, k);
 
     const foodCounts = new Map<FoodKey, number>();
     list.forEach((m) => m.foods.forEach((f) => foodCounts.set(f.key, (foodCounts.get(f.key) ?? 0) + 1)));
@@ -100,9 +101,9 @@ export function ReportsPage() {
         <>
           <section className="stat-grid">
             <StatCard icon={<ClipboardList size={24} />} label={t('reports.kpiMeals')} value={formatNumber(list.length)} />
-            <StatCard icon={<Flame size={24} />} label={t('reports.kpiAvgKcal')} value={`${formatNumber(avg(list, (m) => m.totals.kcal))} kcal`} tone="orange" />
+            <StatCard icon={<Flame size={24} />} label={t('reports.kpiAvgKcal')} value={`${formatNumber(avg(list, 'kcal'))} kcal`} tone="orange" />
             <StatCard icon={<ShieldCheck size={24} />} label={t('reports.kpiBalanced')} value={`${Math.round((balancedN / list.length) * 100)}%`} sub={`${balancedN} / ${list.length}`} />
-            <StatCard icon={<Utensils size={24} />} label={t('reports.kpiTopFood')} value={topFoods[0] ? FOODS[topFoods[0][0]].localName : '—'} tone="blue"
+            <StatCard icon={<Utensils size={24} />} label={t('reports.kpiTopFood')} value={topFoods[0] ? foodInfo(topFoods[0][0]).localName : '—'} tone="blue"
               sub={topFoods[0] ? `${topFoods[0][1]}×` : undefined} />
           </section>
 
@@ -113,7 +114,7 @@ export function ReportsPage() {
                 ariaLabel={t('reports.kcalTrend')}
                 unit="kcal"
                 formatX={(x) => formatShortDate(new Date(x).toISOString())}
-                data={list.map((m) => ({
+                data={list.filter((m) => hasNutrient(m, 'kcal')).map((m) => ({
                   x: new Date(m.createdAt).getTime(),
                   y: m.totals.kcal,
                   label: `${formatDate(m.createdAt)} · ${t(`meal.${m.mealType}`)}`,
@@ -163,7 +164,7 @@ export function ReportsPage() {
                   <LineChart ariaLabel={t('reports.proteinG')} unit="g" digits={1} height={180}
                     formatX={(x) => formatShortDate(new Date(x).toISOString())}
                     data={weeksWithMeals.map((w) => ({
-                      x: w.start.getTime(), y: avg(w.meals, (m) => m.totals.protein),
+                      x: w.start.getTime(), y: avg(w.meals, 'protein'),
                       label: t('reports.weekOf', { date: formatShortDate(w.start.toISOString()) }), detail: t('reports.meals', { n: w.meals.length }),
                     }))} />
                 </div>
@@ -172,7 +173,7 @@ export function ReportsPage() {
                   <LineChart ariaLabel={t('reports.ironMg')} unit="mg" digits={1} height={180}
                     formatX={(x) => formatShortDate(new Date(x).toISOString())}
                     data={weeksWithMeals.map((w) => ({
-                      x: w.start.getTime(), y: avg(w.meals, (m) => m.totals.iron),
+                      x: w.start.getTime(), y: avg(w.meals, 'iron'),
                       label: t('reports.weekOf', { date: formatShortDate(w.start.toISOString()) }), detail: t('reports.meals', { n: w.meals.length }),
                     }))} />
                 </div>
@@ -195,9 +196,9 @@ export function ReportsPage() {
                         <tr key={w.start.toISOString()}>
                           <td>{t('reports.weekOf', { date: formatDate(w.start.toISOString()) })}</td>
                           <td className="num">{w.meals.length}</td>
-                          <td className="num">{formatNumber(avg(w.meals, (m) => m.totals.kcal))}</td>
-                          <td className="num">{formatNumber(avg(w.meals, (m) => m.totals.protein), 1)}</td>
-                          <td className="num">{formatNumber(avg(w.meals, (m) => m.totals.iron), 1)}</td>
+                          <td className="num">{formatNumber(avg(w.meals, 'kcal'))}</td>
+                          <td className="num">{formatNumber(avg(w.meals, 'protein'), 1)}</td>
+                          <td className="num">{formatNumber(avg(w.meals, 'iron'), 1)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -210,7 +211,7 @@ export function ReportsPage() {
               <CardHeader title={t('reports.frequentFoods')} />
               <BarList items={topFoods.map(([k, n]) => ({
                 key: k,
-                label: FOODS[k].localName,
+                label: foodInfo(k).localName,
                 value: n,
                 valueLabel: `${n}×`,
                 icon: <FoodIllustration food={k} size={36} />,

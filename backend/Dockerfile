@@ -14,5 +14,6 @@ RUN useradd --create-home --uid 10001 nutrifeed && mkdir -p /data/uploads /data/
 USER nutrifeed
 
 ENV STORAGE_DIR=/data/uploads MODEL_DIR=/data/models
+# Hosts such as Render set PORT; locally it is 8000.
 EXPOSE 8000
-CMD ["sh", "-c", "alembic upgrade head && python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --workers 2"]
+CMD ["sh", "-c", "alembic upgrade head && python -m scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --workers ${WEB_CONCURRENCY:-2}"]

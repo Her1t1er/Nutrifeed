@@ -1,0 +1,57 @@
+# Render Blueprint for the NutriFeed API (Dashboard → New → Blueprint → pick this repository).
+# Values marked "sync: false" are asked for when you create the Blueprint; paste them there, never in this file.
+services:
+  - type: web
+    name: nutrifeed-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_ALLOW_MOCK
+        value: "false"
+      # Free instances have 512 MB of memory: one worker process.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      # Render's proxy sits in front of the app; trust it so rate limits see real client addresses.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # PostgreSQL connection string, e.g. from Neon (postgres://...?sslmode=require).
+      - key: DATABASE_URL
+        sync: false
+      # The Vercel address of the frontend, e.g. https://nutrifeed.vercel.app (no trailing slash).
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      # Photos: free Render instances have no permanent disk, so store them in S3-compatible storage (e.g. Cloudflare R2).
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # Password-reset e-mails (e.g. Brevo's free SMTP).
+      - key: EMAIL_BACKEND
+        value: smtp
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
