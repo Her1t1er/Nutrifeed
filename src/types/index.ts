@@ -2,13 +2,16 @@
 
 export type Lang = 'en' | 'rw';
 
+/** Roles people can choose when they register. */
 export type UserRole = 'parent' | 'teacher' | 'chw';
+/** Every role an account can have. Administrators are created on the server, never through registration. */
+export type AccountRole = UserRole | 'admin';
 
 export interface User {
   id: string;
   name: string;
   contact: string; // email or phone
-  role: UserRole;
+  role: AccountRole;
 }
 
 export type Gender = 'female' | 'male';

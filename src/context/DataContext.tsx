@@ -51,7 +51,8 @@ export function DataProvider({ children: node }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (user) void reload();
+    // Administrators have no children or meals of their own, so there is nothing to load for them.
+    if (user && user.role !== 'admin') void reload();
     else { setChildren([]); setMeals([]); setPendingMeals([]); setDraft(null); setStatus('idle'); }
   }, [user, reload]);
 

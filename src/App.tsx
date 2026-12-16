@@ -15,6 +15,10 @@ import { ChildrenPage } from './pages/ChildrenPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminFoodsPage } from './pages/admin/AdminFoodsPage';
+import { ADMIN_NAV_ITEMS } from './components/layout/navItems';
 
 export default function App() {
   return (
@@ -35,6 +39,11 @@ export default function App() {
                   <Route path="children" element={<ChildrenPage />} />
                   <Route path="history" element={<HistoryPage />} />
                   <Route path="reports" element={<ReportsPage />} />
+                </Route>
+                <Route path="/admin" element={<RequireAuth area="admin"><AppLayout nav={ADMIN_NAV_ITEMS} home="/admin" /></RequireAuth>}>
+                  <Route index element={<AdminOverviewPage />} />
+                  <Route path="users" element={<AdminUsersPage />} />
+                  <Route path="foods" element={<AdminFoodsPage />} />
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

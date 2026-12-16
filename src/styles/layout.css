@@ -58,7 +58,7 @@
   .app-content { padding: var(--sp-5) var(--sp-4) calc(var(--bottomnav-h) + var(--sp-10) + env(safe-area-inset-bottom)); }
 
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end;
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
     height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
     background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(23, 36, 28, .06);

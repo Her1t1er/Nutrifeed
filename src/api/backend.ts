@@ -4,7 +4,7 @@
  */
 import { resolveApiUrl } from './http';
 import type {
-  Child, Gender, Lang, MealAnalysis, MealType, Nutrients, NutritionCategory, PendingMeal, Recommendation, User, UserRole,
+  AccountRole, Child, Gender, Lang, MealAnalysis, MealType, Nutrients, NutritionCategory, PendingMeal, Recommendation, User,
 } from '../types';
 
 /* ----------------------------------------------------------------- DTOs */
@@ -84,10 +84,10 @@ export interface ConsentDto { meal_id: string; status: ConsentSummaryDto['status
 
 /* -------------------------------------------------------------- Mapping */
 
-const ROLES: UserRole[] = ['parent', 'teacher', 'chw'];
+const ROLES: AccountRole[] = ['parent', 'teacher', 'chw', 'admin'];
 
 export function toUser(u: UserDto): User {
-  return { id: u.id, name: u.full_name, contact: u.email, role: ROLES.includes(u.role as UserRole) ? (u.role as UserRole) : 'parent' };
+  return { id: u.id, name: u.full_name, contact: u.email, role: ROLES.includes(u.role as AccountRole) ? (u.role as AccountRole) : 'parent' };
 }
 
 export function toChild(c: ChildDto): Child {
