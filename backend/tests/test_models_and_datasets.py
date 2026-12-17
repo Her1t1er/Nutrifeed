@@ -46,8 +46,8 @@ def test_register_validates_catalogue_compatibility(client, admin_headers):
 
 def test_evaluation_gates_deployment(client, admin_headers):
     m = _register(client, admin_headers, "mnv2-1").json()
-    ev = _evaluate(client, admin_headers, m["id"], 0.6).json()
-    assert ev["passed"] is False and "top1_accuracy below 0.8" in ev["failure_reasons"]
+    ev = _evaluate(client, admin_headers, m["id"], 0.4).json()
+    assert ev["passed"] is False and "top1_accuracy below 0.5" in ev["failure_reasons"]
     r = client.post(f"{API}/admin/models/{m['id']}/deploy", headers=admin_headers)
     assert r.status_code == 409 and r.json()["error"]["code"] == "MODEL_NOT_APPROVED"
     assert _evaluate(client, admin_headers, m["id"], 0.9).json()["passed"] is True

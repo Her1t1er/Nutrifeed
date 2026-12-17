@@ -325,6 +325,48 @@
         "vitamin_a_ug_rae": 0.0,
         "vitamin_c_mg": 8.0
       }
+    },
+    {
+      "code": "amashaza",
+      "name_en": "Peas",
+      "name_rw": "Amashaza",
+      "description": "Cooked green peas.",
+      "category": "protein",
+      "standard_serving_g": 80.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 84.0,
+        "protein_g": 5.4,
+        "carbohydrate_g": 15.6,
+        "fat_g": 0.2,
+        "fibre_g": 5.5,
+        "iron_mg": 1.5,
+        "zinc_mg": 1.2,
+        "calcium_mg": 27.0,
+        "vitamin_a_ug_rae": 40.0,
+        "vitamin_c_mg": 14.0
+      }
+    },
+    {
+      "code": "imyumbati",
+      "name_en": "Cassava",
+      "name_rw": "Imyumbati",
+      "description": "Boiled cassava root.",
+      "category": "staple",
+      "standard_serving_g": 150.0,
+      "density_g_per_ml": null,
+      "per_100g": {
+        "energy_kcal": 125.0,
+        "protein_g": 1.0,
+        "carbohydrate_g": 30.0,
+        "fat_g": 0.3,
+        "fibre_g": 1.5,
+        "iron_mg": 0.3,
+        "zinc_mg": 0.3,
+        "calcium_mg": 15.0,
+        "vitamin_a_ug_rae": 1.0,
+        "vitamin_c_mg": 11.0
+      }
     }
   ]
 }

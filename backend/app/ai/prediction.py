@@ -44,6 +44,8 @@ class Recognizer(ABC):
     class_labels: list[str]
     is_mock: bool = False
     multi_label_threshold: float | None = None
+    # True when the model runs in the app (TensorFlow.js) and the API only receives its scores.
+    runs_in_browser: bool = False
 
     @abstractmethod
     def predict_probabilities(self, image_bytes: bytes) -> np.ndarray:
@@ -91,6 +93,41 @@ class KerasRecognizer(Recognizer):
         batch = preprocess_bytes(image_bytes, self.input_size)
         out = self.model(batch, training=False)
         return np.asarray(out)[0]
+
+
+class ClientScoresError(ValueError):
+    """The scores sent by the app do not fit the active browser model."""
+
+
+class BrowserRecognizer(Recognizer):
+    """A model that runs on the user's device (TensorFlow.js). The API never sees the model itself: the app
+    sends one score per class label with the photo, and this class checks and ranks them.
+
+    Scores from a device are untrusted input. They only decide which suggestions are shown first; the
+    user still confirms the foods, and nutrition is calculated from confirmed foods only."""
+
+    runs_in_browser = True
+
+    def __init__(self, version: str, class_labels: list[str], task_type: ModelTaskType,
+                 multi_label_threshold: float | None = None):
+        self.version = version
+        self.class_labels = list(class_labels)
+        self.task_type = task_type
+        self.multi_label_threshold = multi_label_threshold
+
+    def predict_probabilities(self, image_bytes: bytes) -> np.ndarray:
+        raise RuntimeError("this model runs in the browser; the API cannot run it")
+
+    def recognize_scores(self, scores: list[float], top_k: int) -> RecognitionOutput:
+        probs = np.asarray(scores, dtype=np.float64).reshape(-1)
+        if probs.shape[0] != len(self.class_labels):
+            raise ClientScoresError(f"expected {len(self.class_labels)} scores, got {probs.shape[0]}")
+        if not np.all(np.isfinite(probs)) or probs.min() < 0 or probs.max() > 1:
+            raise ClientScoresError("scores must be probabilities between 0 and 1")
+        if self.task_type == ModelTaskType.SINGLE_LABEL and abs(probs.sum() - 1) > 0.02:
+            raise ClientScoresError("single-label scores must add up to 1")
+        return rank_predictions(probs, self.class_labels, top_k, self.task_type, self.multi_label_threshold,
+                                self.version, False)
 
 
 class MockRecognizer(Recognizer):

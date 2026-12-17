@@ -15,9 +15,9 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.model_config import ModelConfigError, default_class_labels, load_model_config
+from app.ai.model_config import RUNTIME_BROWSER, ModelConfigError, default_class_labels, load_model_config
 from app.ai.model_loader import ModelLoadError, load_keras_model
-from app.ai.prediction import KerasRecognizer, MockRecognizer, Recognizer
+from app.ai.prediction import BrowserRecognizer, KerasRecognizer, MockRecognizer, Recognizer
 from app.core.config import get_settings
 from app.models.ai_model import ModelVersion
 
@@ -65,7 +65,12 @@ class ModelRegistry:
         with self._lock:
             if self._loaded_id == version.id and self._recognizer is not None:
                 return self._recognizer
-            recognizer = self.loader(version)
+            if version.runtime == RUNTIME_BROWSER:
+                # Nothing to load on the server: the app downloads and runs the model.
+                recognizer: Recognizer = BrowserRecognizer(version.version, list(version.class_labels),
+                                                           version.task_type, version.multi_label_threshold)
+            else:
+                recognizer = self.loader(version)
             self._recognizer, self._loaded_id = recognizer, version.id
             self._failed.pop(version.id, None)
             logger.info("Model %s is now serving predictions", version.version)

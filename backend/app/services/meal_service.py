@@ -23,7 +23,8 @@ from app.utils.image_validation import validate_and_sanitize
 
 def analyze_upload(db: Session, user: User, *, child_id: uuid.UUID, meal_type: MealType,
                    meal_date: datetime | None, data: bytes, filename: str | None,
-                   content_type: str | None) -> MealRecord:
+                   content_type: str | None,
+                   client_scores: recognition_service.ClientScores | None = None) -> MealRecord:
     """Validate + store the photo, create the meal record and run AI recognition (steps 2-3 of the workflow)."""
     child = get_child_for_user(db, user, child_id, manage=True)
     image = validate_and_sanitize(data, filename, content_type)  # raises before anything is stored
@@ -34,7 +35,7 @@ def analyze_upload(db: Session, user: User, *, child_id: uuid.UUID, meal_type: M
     db.add(meal)
     db.flush()
     image_service.store_meal_image(db, meal, image, user)
-    recognition_service.run_recognition(db, meal, image.data)
+    recognition_service.run_recognition(db, meal, image.data, client_scores)
     return meal
 
 
@@ -81,7 +82,8 @@ def list_for_user(db: Session, user: User, *, child_id: uuid.UUID | None, date_f
 
 
 def replace_image(db: Session, user: User, meal_id: uuid.UUID, *, data: bytes, filename: str | None,
-                  content_type: str | None) -> tuple[MealRecord, list[str]]:
+                  content_type: str | None, client_scores: recognition_service.ClientScores | None = None,
+                  ) -> tuple[MealRecord, list[str]]:
     """Replace the photo: re-runs recognition and resets confirmations (they described the old photo).
     Any training consent given for the old photo is withdrawn."""
     meal = get_for_user(db, user, meal_id, manage=True)
@@ -91,7 +93,7 @@ def replace_image(db: Session, user: User, meal_id: uuid.UUID, *, data: bytes, f
     db.flush()
     reset_confirmation(meal)
     image_service.store_meal_image(db, meal, image, user)
-    recognition_service.run_recognition(db, meal, image.data)
+    recognition_service.run_recognition(db, meal, image.data, client_scores)
     return meal, keys
 
 

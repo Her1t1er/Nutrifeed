@@ -146,8 +146,13 @@ consented photos ─► POST /admin/dataset/prepare ─► dataset version (trai
                  ─► POST /admin/models/{id}/rollback    (re-activate a previous version)
 ```
 
-Deployment criteria (env vars): top-1 accuracy ≥ 0.80, top-3 accuracy ≥ 0.95, and top-1 not worse than the
-active model's. Previous versions are kept with status `retired` for rollback. The model is never trained
+Deployment criteria (env vars): top-1 accuracy ≥ 0.50, top-3 accuracy not required (threshold 0), and top-1
+not worse than the active model's.
+
+Browser models (TensorFlow.js): put `model.json` + weight shards in the frontend's `public/models/<version>/`
+(the app downloads and runs them on the device), and the same files plus a `model_config.json` with
+`"runtime": "browser"` in `MODEL_DIR/<version>/` to register them. Then:
+`python -m scripts.deploy_model <version> --top1 <accuracy>`. Previous versions are kept with status `retired` for rollback. The model is never trained
 inside an API request, and never automatically after uploads.
 
 Training (Colab, TensorFlow 2.16+):

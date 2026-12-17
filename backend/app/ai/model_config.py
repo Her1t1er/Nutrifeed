@@ -12,11 +12,16 @@ Example::
       "multi_label_threshold": null,        # required for multi_label models
       "model_file": "model.keras"
     }
+
+A model that runs in the browser (TensorFlow.js graph or layers model) sets ``"runtime": "browser"``;
+its ``model_file`` defaults to ``model.json``. Its ``preprocessing`` may also be ``"raw_rgb_0_255"``
+when the model scales the pixels itself. The app serves the files at ``/models/<version>/``.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,6 +29,9 @@ from app.ai.preprocessing import DEFAULT_INPUT_SIZE, PREPROCESSING_ID
 from app.models.enums import ModelTaskType
 
 CONFIG_FILENAME = "model_config.json"
+RUNTIME_SERVER, RUNTIME_BROWSER = "server", "browser"
+# Preprocessing the app can apply before a browser model (the API itself implements only PREPROCESSING_ID).
+BROWSER_PREPROCESSING = (PREPROCESSING_ID, "raw_rgb_0_255")
 DEFAULT_LABELS_FILE = Path(__file__).with_name("class_labels.json")
 
 
@@ -41,6 +49,7 @@ class ModelConfig:
     preprocessing: str = PREPROCESSING_ID
     multi_label_threshold: float | None = None
     model_file: str = "model.keras"
+    runtime: str = RUNTIME_SERVER
     extra: dict = field(default_factory=dict)
 
     def validate(self) -> None:
@@ -48,7 +57,16 @@ class ModelConfig:
             raise ModelConfigError("class_labels must not be empty")
         if len(set(self.class_labels)) != len(self.class_labels):
             raise ModelConfigError("class_labels contains duplicates")
-        if self.preprocessing != PREPROCESSING_ID:
+        if self.runtime not in (RUNTIME_SERVER, RUNTIME_BROWSER):
+            raise ModelConfigError(f"unknown runtime '{self.runtime}' (use '{RUNTIME_SERVER}' or '{RUNTIME_BROWSER}')")
+        if self.runtime == RUNTIME_BROWSER:
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", self.version):
+                raise ModelConfigError("a browser model's version is part of its URL: use letters, digits, '.', '_' "
+                                       "and '-' only")
+            if self.preprocessing not in BROWSER_PREPROCESSING:
+                raise ModelConfigError(f"unsupported preprocessing '{self.preprocessing}' for a browser model "
+                                       f"(use one of {', '.join(BROWSER_PREPROCESSING)})")
+        elif self.preprocessing != PREPROCESSING_ID:
             raise ModelConfigError(f"unsupported preprocessing '{self.preprocessing}' "
                                    f"(the API implements '{PREPROCESSING_ID}')")
         if self.task_type == ModelTaskType.MULTI_LABEL and not (0 < (self.multi_label_threshold or 0) < 1):
@@ -63,7 +81,9 @@ def load_model_config(model_dir: Path) -> ModelConfig:
         raise ModelConfigError(f"{CONFIG_FILENAME} not found in {model_dir.name}")
     raw = json.loads(path.read_text(encoding="utf-8"))
     known = {"version", "class_labels", "task_type", "architecture", "input_size", "preprocessing",
-             "multi_label_threshold", "model_file"}
+             "multi_label_threshold", "model_file", "runtime"}
+    if raw.get("runtime") == RUNTIME_BROWSER and "model_file" not in raw:
+        raw = {**raw, "model_file": "model.json"}
     try:
         cfg = ModelConfig(**{k: v for k, v in raw.items() if k in known},
                           extra={k: v for k, v in raw.items() if k not in known})

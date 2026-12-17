@@ -32,7 +32,7 @@ def test_requires_authentication(client):
 
 def test_admin_manages_catalogue(client, admin_headers, parent):
     r = client.post(f"{API}/admin/foods", headers=admin_headers, json={
-        "code": "imyumbati", "name_en": "Cassava", "name_rw": "Imyumbati", "category_code": "staple"})
+        "code": "ibihaza", "name_en": "Pumpkin", "name_rw": "Ibihaza", "category_code": "vegetable"})
     assert r.status_code == 201
     food = r.json()
     assert food["nutrition"] is None and not food["has_nutrition_data"]
@@ -46,7 +46,7 @@ def test_admin_manages_catalogue(client, admin_headers, parent):
     # codes are immutable (they are model class labels); availability can change
     r = client.put(f"{API}/admin/foods/{food['id']}", headers=admin_headers, json={"is_available": False})
     assert r.status_code == 200
-    assert "imyumbati" not in {f["code"] for f in client.get(f"{API}/foods", headers=parent).json()}
+    assert "ibihaza" not in {f["code"] for f in client.get(f"{API}/foods", headers=parent).json()}
     # non-admins cannot edit
     assert client.post(f"{API}/admin/foods", headers=parent, json={
         "code": "x_y", "name_en": "X", "category_code": "staple"}).status_code == 403

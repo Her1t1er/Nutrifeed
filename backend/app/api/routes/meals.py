@@ -8,21 +8,38 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 from fastapi.security import HTTPAuthorizationCredentials
+from pydantic import ValidationError as PydanticValidationError
 
 from app.api.presenters import meal_detail_out, meal_summary_out, recognition_out
 from app.core.config import get_settings
 from app.core.dependencies import DB, CurrentUser, bearer, get_current_user
-from app.core.errors import AuthenticationError, NotFound
+from app.core.errors import AuthenticationError, NotFound, ValidationFailed
 from app.core.rate_limit import rate_limit
 from app.models.enums import Language, MealStatus, MealType
 from app.models.user import User
 from app.schemas.common import ERROR_RESPONSES, Page
 from app.schemas.meal import MealDetailOut, MealSummaryOut
-from app.schemas.recognition import RecognitionOut
-from app.services import image_service, meal_service
+from app.schemas.recognition import ClientPredictionsIn, RecognitionOut
+from app.services import image_service, meal_service, recognition_service
 
 router = APIRouter(prefix="/meals", tags=["Meals"], responses=ERROR_RESPONSES)
 upload_limit = Depends(rate_limit("upload", "rate_limit_upload"))
+
+
+CLIENT_PREDICTIONS_HELP = ("Optional JSON from a food recognition model that ran in the app: "
+                           '{"model_version": "...", "scores": [one score per class label]}')
+
+
+def parse_client_predictions(raw: str | None) -> recognition_service.ClientScores | None:
+    if not raw:
+        return None
+    if len(raw) > 20_000:
+        raise ValidationFailed("client_predictions is too large.", code="INVALID_CLIENT_PREDICTIONS")
+    try:
+        body = ClientPredictionsIn.model_validate_json(raw)
+    except PydanticValidationError as exc:
+        raise ValidationFailed("client_predictions is not valid.", code="INVALID_CLIENT_PREDICTIONS") from exc
+    return recognition_service.ClientScores(model_version=body.model_version, scores=body.scores)
 
 
 def read_upload(file: UploadFile) -> bytes:
@@ -40,14 +57,16 @@ def lang_for(user: User, lang: Language | None) -> str:
 def analyze_meal(user: CurrentUser, db: DB,
                  image: UploadFile = File(..., description="Meal photo (JPEG or PNG)"),
                  child_id: uuid.UUID = Form(...), meal_type: MealType = Form(MealType.LUNCH),
-                 meal_date: datetime | None = Form(None)):
+                 meal_date: datetime | None = Form(None),
+                 client_predictions: str | None = Form(None, description=CLIENT_PREDICTIONS_HELP)):
     """Upload a meal photo for a child and get the top AI food suggestions.
 
     The suggestions must be confirmed (``POST /meals/{id}/confirm``) before any nutrition analysis.
     If no model is available the meal is still created and the user selects foods from the catalogue."""
+    client_scores = parse_client_predictions(client_predictions)
     meal = meal_service.analyze_upload(db, user, child_id=child_id, meal_type=meal_type, meal_date=meal_date,
                                        data=read_upload(image), filename=image.filename,
-                                       content_type=image.content_type)
+                                       content_type=image.content_type, client_scores=client_scores)
     db.commit()
     return recognition_out(meal, user)
 
@@ -102,10 +121,12 @@ def get_meal_image(meal_id: uuid.UUID, db: DB,
 
 @router.put("/{meal_id}/image", response_model=RecognitionOut, dependencies=[upload_limit])
 def replace_meal_image(meal_id: uuid.UUID, user: CurrentUser, db: DB,
-                       image: UploadFile = File(..., description="New meal photo (JPEG or PNG)")):
+                       image: UploadFile = File(..., description="New meal photo (JPEG or PNG)"),
+                       client_predictions: str | None = Form(None, description=CLIENT_PREDICTIONS_HELP)):
     """Replace the photo. Recognition runs again and earlier confirmations are cleared."""
+    client_scores = parse_client_predictions(client_predictions)
     meal, keys = meal_service.replace_image(db, user, meal_id, data=read_upload(image), filename=image.filename,
-                                            content_type=image.content_type)
+                                            content_type=image.content_type, client_scores=client_scores)
     db.commit()
     image_service.delete_files(keys)
     return recognition_out(meal, user)

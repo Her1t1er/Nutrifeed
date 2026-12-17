@@ -7,12 +7,13 @@ used for nutrition calculations.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.ai.model_registry import registry
-from app.ai.prediction import LabelScore
+from app.ai.prediction import ClientScoresError, LabelScore, RecognitionOutput
 from app.core.config import get_settings
 from app.models.enums import MealStatus, ModelTaskType, PredictionType, RecognitionStatus
 from app.models.meal import MealRecord
@@ -29,9 +30,21 @@ NOTICE_MOCK = ("DEVELOPMENT MOCK: no trained model is deployed. These suggestion
                "and are NOT real AI predictions.")
 NOTICE_UNAVAILABLE = "Food recognition is not available right now. Please select the foods from the full list."
 NOTICE_FAILED = "The photo could not be analysed. Please select the foods from the full list."
+# Reasons stored in meal.recognition_message when a browser model gave no usable scores.
+NOTICE_DEVICE_DID_NOT_RUN = "Food recognition did not run on this device."
+NOTICE_DEVICE_OLD_MODEL = "The app used an older food recognition model. Reload the app to get the new one."
+NOTICE_DEVICE_SCORES_INVALID = "The food recognition result from this device could not be used."
 
 
-def run_recognition(db: Session, meal: MealRecord, image_bytes: bytes) -> None:
+@dataclass(frozen=True)
+class ClientScores:
+    """Scores computed on the user's device by a browser model (see BrowserRecognizer)."""
+    model_version: str
+    scores: list[float]
+
+
+def run_recognition(db: Session, meal: MealRecord, image_bytes: bytes,
+                    client_scores: ClientScores | None = None) -> None:
     meal.status = MealStatus.PROCESSING
     db.execute(delete(RecognitionPrediction).where(RecognitionPrediction.meal_id == meal.id))
     db.flush()
@@ -46,6 +59,23 @@ def run_recognition(db: Session, meal: MealRecord, image_bytes: bytes) -> None:
         meal.status = MealStatus.AWAITING_CONFIRMATION
         return
 
+    if recognizer.runs_in_browser:
+        reason = _browser_unavailable_reason(recognizer, client_scores)
+        if reason is None:
+            try:
+                output = recognizer.recognize_scores(client_scores.scores, top_k=len(recognizer.class_labels))
+            except ClientScoresError as exc:
+                logger.warning("Rejected device scores for meal %s: %s", meal.id, exc)
+                reason = NOTICE_DEVICE_SCORES_INVALID
+        if reason is not None:
+            meal.recognition_status = RecognitionStatus.UNAVAILABLE
+            meal.recognition_message = reason
+            meal.recognition_is_mock = False
+            meal.status = MealStatus.AWAITING_CONFIRMATION
+            return
+        _store(db, meal, output)
+        return
+
     try:
         output = recognizer.recognize(image_bytes, top_k=len(recognizer.class_labels))
     except Exception:
@@ -55,7 +85,18 @@ def run_recognition(db: Session, meal: MealRecord, image_bytes: bytes) -> None:
         meal.recognition_is_mock = recognizer.is_mock
         meal.status = MealStatus.FAILED  # the user can still select foods manually
         return
+    _store(db, meal, output)
 
+
+def _browser_unavailable_reason(recognizer, client_scores: ClientScores | None) -> str | None:
+    if client_scores is None:
+        return NOTICE_DEVICE_DID_NOT_RUN
+    if client_scores.model_version != recognizer.version:
+        return NOTICE_DEVICE_OLD_MODEL
+    return None
+
+
+def _store(db: Session, meal: MealRecord, output: RecognitionOutput) -> None:
     chosen = select_supported(db, output.scores, get_settings().ai_top_k)
     foods = food_service.foods_by_codes(db, [s.label for s in chosen])
     for rank, s in enumerate(chosen, start=1):
@@ -88,6 +129,9 @@ def select_supported(db: Session, scores: list[LabelScore], top_k: int) -> list[
 def notices_for(meal: MealRecord) -> list[str]:
     status = meal.recognition_status
     if status == RecognitionStatus.UNAVAILABLE:
+        if meal.recognition_message in (NOTICE_DEVICE_DID_NOT_RUN, NOTICE_DEVICE_OLD_MODEL,
+                                        NOTICE_DEVICE_SCORES_INVALID):
+            return [meal.recognition_message, NOTICE_UNAVAILABLE]
         return [NOTICE_UNAVAILABLE]
     if status == RecognitionStatus.FAILED:
         return [NOTICE_FAILED]

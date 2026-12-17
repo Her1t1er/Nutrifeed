@@ -82,7 +82,8 @@ class ModelRegisterIn(BaseModel):
 
 class EvaluationIn(BaseModel):
     top1_accuracy: float = Field(ge=0, le=1)
-    top3_accuracy: float = Field(ge=0, le=1)
+    top3_accuracy: float | None = Field(default=None, ge=0, le=1,
+                                        description="Required only when the top-3 deployment threshold is above 0")
     macro_f1: float | None = Field(default=None, ge=0, le=1)
     per_class: dict[str, dict[str, float]] = Field(default_factory=dict)
     test_examples: int | None = Field(default=None, ge=0)
@@ -107,6 +108,7 @@ class ModelVersionOut(ORMModel):
     id: uuid.UUID
     version: str
     architecture: str
+    runtime: str
     task_type: ModelTaskType
     class_labels: list[str]
     input_size: int

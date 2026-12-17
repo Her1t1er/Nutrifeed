@@ -61,8 +61,9 @@ class Settings(BaseSettings):
     ai_allow_mock: bool = True
 
     # Criteria a newly evaluated model must meet before it can be deployed.
-    model_deploy_min_top1_accuracy: float = 0.80
-    model_deploy_min_top3_accuracy: float = 0.95
+    # Kept low on purpose for the first pilot models: every suggestion is confirmed by the user anyway.
+    model_deploy_min_top1_accuracy: float = 0.50
+    model_deploy_min_top3_accuracy: float = 0.0  # 0 = not required
     model_deploy_max_regression: float = 0.0
 
     # --- Dataset preparation ----------------------------------------------

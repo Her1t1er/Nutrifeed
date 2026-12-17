@@ -11,7 +11,7 @@ from sqlalchemy import text
 
 from app.ai.model_registry import registry
 from app.api.routes import (
-    admin, auth, children, consent, foods, meals, nutrition, recognition, recommendations, reports, users,
+    admin, ai, auth, children, consent, foods, meals, nutrition, recognition, recommendations, reports, users,
 )
 from app.core.config import get_settings
 from app.core.dependencies import DB
@@ -68,7 +68,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
 
-    for module in (auth, users, children, foods, meals, recognition, nutrition, recommendations, consent,
+    for module in (auth, users, children, foods, meals, recognition, ai, nutrition, recommendations, consent,
                    reports, admin):
         app.include_router(module.router, prefix=settings.api_prefix)
 

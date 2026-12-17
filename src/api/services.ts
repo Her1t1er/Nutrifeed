@@ -271,11 +271,15 @@ export const analysisService = {
   async analyze({ image, previewUrl, child, mealType }: AnalyzeInput): Promise<AnalyzeResult> {
     const now = new Date();
     if (!IS_DEMO_MODE) {
+      // The food recognition model may run on this device; its scores travel with the photo.
+      const { recognizeOnDevice } = await import('../ai/foodRecognition');
+      const clientPredictions = await recognizeOnDevice(image);
       const form = new FormData();
       form.append('image', image);
       form.append('child_id', child.id);
       form.append('meal_type', mealType);
       form.append('meal_date', now.toISOString());
+      if (clientPredictions) form.append('client_predictions', JSON.stringify(clientPredictions));
       const recognition = await http<RecognitionDto>('/meals/analyze', { method: 'POST', body: form });
       return { kind: 'meal', mealId: recognition.meal_id, recognition };
     }

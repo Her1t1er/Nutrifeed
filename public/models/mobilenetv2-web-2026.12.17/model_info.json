@@ -1,0 +1,30 @@
+{
+  "model": "MobileNetV2 transfer learning",
+  "input": {
+    "shape": [
+      1,
+      224,
+      224,
+      3
+    ],
+    "colour": "RGB",
+    "pixel_values": "0-255 (do not divide by 255)"
+  },
+  "output": "one probability per food, in the order of labels.json",
+  "foods": [
+    "amagi",
+    "amashaza",
+    "dodo",
+    "ibijumba",
+    "ibirayi",
+    "ibishyimbo",
+    "igitoki",
+    "imyumbati",
+    "isombe",
+    "sambaza",
+    "ubugari",
+    "umuceri"
+  ],
+  "validation_accuracy": 0.508,
+  "exported": "2026-12-17 22:53"
+}

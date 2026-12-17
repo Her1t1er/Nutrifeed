@@ -61,6 +61,12 @@ export function AnalyzePage() {
     if (!childId && children.length === 1) setChildId(children[0].id);
   }, [children, childId]);
 
+  // Start downloading the on-device food recognition model while the parent chooses a photo.
+  useEffect(() => {
+    if (IS_DEMO_MODE) return;
+    void import('../ai/foodRecognition').then((m) => m.warmUpFoodModel()).catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     if (phase !== 'analyzing') return;
     setProgress(0);

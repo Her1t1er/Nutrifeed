@@ -27,8 +27,14 @@ child's meals and photos). Field mapping: `display_name ↔ name` and `date_of_b
 reads every page.
 
 ## Meal analysis: the human confirms, the server calculates
-1. `POST /meals/analyze` (multipart `image`, `child_id`, `meal_type`, `meal_date`). The meal is now saved on
-   the server, and the app opens `/app/meals/{id}`.
+0. On-device recognition. `GET /ai/model` returns the active model. When its `runtime` is `browser`, the app
+   loads `model_url` (a TensorFlow.js model in `public/models/<version>/`, cached offline by the service
+   worker) and runs the photo through it. See `src/ai/foodRecognition.ts`.
+1. `POST /meals/analyze` (multipart `image`, `child_id`, `meal_type`, `meal_date`, and optionally
+   `client_predictions` = `{"model_version", "scores": [one per class label]}` from step 0). The server checks
+   the scores against the active model. If they are missing or stale, or the model could not run, the meal
+   is still saved and the user picks the foods from the list. The meal is now saved on the server, and the
+   app opens `/app/meals/{id}`.
 2. The confirmation screen (`ConfirmFoods`) shows the AI `predictions` as suggestions only, plus the full
    `GET /foods` catalogue. The user chooses the foods, can add foods that are not in the catalogue
    (recorded, but not counted), and must enter an amount for each food (servings, g or ml). Amounts are never

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import ConfirmationSource, MealStatus, PortionUnit, RecognitionStatus
 
@@ -30,6 +30,28 @@ class RecognitionOut(BaseModel):
     predictions: list[PredictionOut]
     notices: list[str]
     image_url: str | None
+
+
+class ClientPredictionsIn(BaseModel):
+    """Scores from a model that ran in the app (sent as JSON in the ``client_predictions`` form field)."""
+    model_config = ConfigDict(extra="forbid")
+
+    model_version: str = Field(min_length=1, max_length=80)
+    scores: list[float] = Field(min_length=1, max_length=500, description="One score per class label, in order")
+
+
+class ActiveModelInfoOut(BaseModel):
+    """What the app needs to run the active food recognition model on the device."""
+    available: bool
+    runtime: str | None = Field(description="'browser': the app runs the model; 'server': the API runs it")
+    model_version: str | None
+    is_mock: bool
+    task_type: str | None
+    class_labels: list[str]
+    input_size: int | None
+    preprocessing: str | None
+    multi_label_threshold: float | None
+    model_url: str | None = Field(description="Path of model.json for browser models, relative to the app")
 
 
 class ConfirmedFoodIn(BaseModel):

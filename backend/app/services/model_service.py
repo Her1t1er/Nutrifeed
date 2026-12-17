@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.model_config import ModelConfigError, load_model_config
+from app.ai.model_config import RUNTIME_BROWSER, ModelConfigError, load_model_config
 from app.ai.model_loader import ModelLoadError
 from app.ai.model_registry import registry
 from app.core.config import get_settings
@@ -52,6 +52,29 @@ def _resolve_model_dir(artifact_path: str) -> Path:
     return path
 
 
+def _check_tfjs_model(model_file: Path, n_labels: int) -> None:
+    """A TensorFlow.js model.json must list weight files that exist, and give one output per class label."""
+    def bad(msg: str) -> ValidationFailed:
+        return ValidationFailed(f"Invalid TensorFlow.js model: {msg}", code="INVALID_MODEL_FILE")
+
+    try:
+        spec = json.loads(model_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise bad("model.json is not valid JSON") from exc
+    if spec.get("format") not in ("graph-model", "layers-model") or "weightsManifest" not in spec:
+        raise bad("expected a graph-model or layers-model exported by the TensorFlow.js converter")
+    missing = [p for group in spec["weightsManifest"] for p in group.get("paths", [])
+               if not (model_file.parent / p).is_file()]
+    if missing:
+        raise bad(f"weight files not found: {', '.join(missing)}")
+    outputs = (spec.get("signature") or {}).get("outputs") or {}
+    for out in outputs.values():
+        dims = (out.get("tensorShape") or {}).get("dim") or []
+        size = int(dims[-1].get("size", -1)) if dims else -1
+        if size not in (-1, n_labels):
+            raise bad(f"the model gives {size} scores but model_config.json lists {n_labels} class labels")
+
+
 def register(db: Session, admin: User, *, artifact_path: str, notes: str | None,
              dataset_version_id: uuid.UUID | None, training_job_id: uuid.UUID | None) -> ModelVersion:
     model_dir = _resolve_model_dir(artifact_path)
@@ -66,11 +89,14 @@ def register(db: Session, admin: User, *, artifact_path: str, notes: str | None,
     sha = hashlib.sha256(model_file.read_bytes()).hexdigest() if model_file.is_file() else None
     if sha is None:
         raise ValidationFailed(f"Model file '{config.model_file}' not found.", code="INVALID_MODEL_PATH")
+    if config.runtime == RUNTIME_BROWSER:
+        _check_tfjs_model(model_file, len(config.class_labels))
     if dataset_version_id and db.get(DatasetVersion, dataset_version_id) is None:
         raise ValidationFailed("Unknown dataset version.")
     if training_job_id and db.get(TrainingJob, training_job_id) is None:
         raise ValidationFailed("Unknown training job.")
-    m = ModelVersion(version=config.version, architecture=config.architecture, task_type=config.task_type,
+    m = ModelVersion(version=config.version, architecture=config.architecture, runtime=config.runtime,
+                     task_type=config.task_type,
                      artifact_path=str(Path(artifact_path).as_posix()), artifact_sha256=sha,
                      class_labels=list(config.class_labels), input_size=config.input_size,
                      preprocessing=config.preprocessing, multi_label_threshold=config.multi_label_threshold,
@@ -106,7 +132,8 @@ def record_evaluation(db: Session, admin: User, model_id: uuid.UUID, *, metrics:
     top1, top3 = metrics.get("top1_accuracy"), metrics.get("top3_accuracy")
     if top1 is None or top1 < c["min_top1_accuracy"]:
         reasons.append(f"top1_accuracy below {c['min_top1_accuracy']}")
-    if top3 is None or top3 < c["min_top3_accuracy"]:
+    # A top-3 threshold of 0 means top-3 accuracy is not required (it may not have been measured).
+    if c["min_top3_accuracy"] > 0 and (top3 is None or top3 < c["min_top3_accuracy"]):
         reasons.append(f"top3_accuracy below {c['min_top3_accuracy']}")
     current = active(db)
     compared = None

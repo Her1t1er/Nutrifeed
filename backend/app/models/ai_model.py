@@ -61,6 +61,9 @@ class ModelVersion(Base, UUIDPrimaryKey, Timestamps):
 
     version: Mapped[str] = mapped_column(String(80), unique=True)
     architecture: Mapped[str] = mapped_column(String(60), default="mobilenet_v2")
+    # "server": the API runs the model (Keras). "browser": the app runs it on the device (TensorFlow.js)
+    # and sends the scores with the photo; the API only checks and ranks them.
+    runtime: Mapped[str] = mapped_column(String(20), default="server", server_default="server")
     task_type: Mapped[ModelTaskType] = mapped_column(str_enum(ModelTaskType, "model_task_type"),
                                                      default=ModelTaskType.SINGLE_LABEL)
     artifact_path: Mapped[str] = mapped_column(String(300))  # relative to MODEL_DIR
