@@ -19,6 +19,7 @@ import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminFoodsPage } from './pages/admin/AdminFoodsPage';
 import { ADMIN_NAV_ITEMS } from './components/layout/navItems';
+import { PwaStatus } from './pwa/PwaStatus';
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
       <AuthProvider>
         <DataProvider>
           <ToastProvider>
+            <PwaStatus />
             <BrowserRouter>
               <Routes>
                 <Route path="/" element={<LandingPage />} />

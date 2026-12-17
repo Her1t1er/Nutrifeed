@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import './pwa/install'; // catch the browser's install offer before React starts
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

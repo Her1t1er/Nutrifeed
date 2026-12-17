@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { useAuth } from '../context/AuthContext';
 import { FOODS } from '../data/foods';
 import type { KnownFoodKey } from '../types';
+import { InstallButton } from '../pwa/InstallButton';
 
 const SHOWCASE: KnownFoodKey[] = ['ubugari', 'isombe', 'ibishyimbo', 'ibijumba', 'dodo', 'igitoki', 'sambaza', 'avoka'];
 
@@ -71,6 +72,7 @@ export function LandingPage() {
               <div className="hero-ctas">
                 <ButtonLink to={startTo} size="lg" icon={<Camera size={22} aria-hidden />}>{t('landing.cta')}</ButtonLink>
                 <a href="#how" className="btn btn-secondary btn-lg"><span>{t('landing.secondary')}</span></a>
+                <InstallButton size="lg" variant="ghost" />
               </div>
               <ul className="hero-trust">
                 <li><Users size={18} aria-hidden />{t('landing.trust1')}</li>

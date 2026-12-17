@@ -7,6 +7,7 @@ import { DemoBanner } from '../ui/DemoBanner';
 import { useI18n } from '../../i18n/I18nContext';
 import { useAuth } from '../../context/AuthContext';
 import { NAV_ITEMS, type NavItem } from './navItems';
+import { InstallButton } from '../../pwa/InstallButton';
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
@@ -35,6 +36,7 @@ export function AppLayout({ nav = NAV_ITEMS, home = '/app' }: { nav?: NavItem[];
         ))}
       </nav>
       <div className="side-footer">
+        <InstallButton block />
         {user && (
           <div className="user-chip">
             <span className="avatar" aria-hidden>{initials(user.name)}</span>

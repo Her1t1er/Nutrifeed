@@ -491,6 +491,17 @@ export const en = {
   'admin.foods.available': 'Shown',
   'admin.foods.unavailable': 'Hidden',
   'admin.foods.note': 'Nutrient values are estimates and should be reviewed by a nutritionist. Foods and nutrition data are edited through the administrator API.',
+
+  // Installable app (PWA)
+  'pwa.install': 'Install app',
+  'pwa.installTitle': 'Install NutriFeed',
+  'pwa.iosStep1': 'In Safari, tap the Share button (the square with an arrow).',
+  'pwa.iosStep2': 'Scroll down and tap “Add to Home Screen”, then “Add”.',
+  'pwa.installed': 'NutriFeed is installed. Open it from your home screen.',
+  'pwa.updateAvailable': 'A new version of NutriFeed is available.',
+  'pwa.updateNow': 'Update now',
+  'pwa.later': 'Later',
+  'pwa.offline': 'You are offline. The app opens, but analyzing meals and loading records need an internet connection.',
 };
 
 export type TranslationKey = keyof typeof en;

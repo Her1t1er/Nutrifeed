@@ -499,4 +499,15 @@ export const rw: Record<TranslationKey, string> = {
   'admin.foods.available': 'Shown',
   'admin.foods.unavailable': 'Hidden',
   'admin.foods.note': 'Nutrient values are estimates and should be reviewed by a nutritionist. Foods and nutrition data are edited through the administrator API.',
+
+  // Installable app (PWA)
+  'pwa.install': 'Shyira porogaramu muri telefoni',
+  'pwa.installTitle': 'Shyira NutriFeed muri telefoni',
+  'pwa.iosStep1': 'Muri Safari, kanda buto yo gusangiza (Share — agasanduku karimo akambi).',
+  'pwa.iosStep2': 'Manuka, ukande “Add to Home Screen”, hanyuma “Add”.',
+  'pwa.installed': 'NutriFeed yashyizwe muri telefoni. Yifungurire ku rupapuro rw’ibanze.',
+  'pwa.updateAvailable': 'Hari verisiyo nshya ya NutriFeed.',
+  'pwa.updateNow': 'Vugurura ubu',
+  'pwa.later': 'Nyuma',
+  'pwa.offline': 'Nta murandasi ufite. Porogaramu irafunguka, ariko gusuzuma amafunguro no kubona amakuru bisaba murandasi.',
 };

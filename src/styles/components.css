@@ -279,3 +279,14 @@ select.input { appearance: none; padding-right: 40px; cursor: pointer;
 .bar-list-row { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-sm); margin-bottom: 4px; font-weight: 600; }
 .bar-track { height: 12px; background: #edf2ee; border-radius: var(--r-pill); }
 .bar-fill { height: 100%; background: var(--green-500); border-radius: var(--r-pill); min-width: 8px; transition: width .4s; }
+
+/* ---------------- Installable app (PWA) ---------------- */
+.pwa-offline { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 16px; background: var(--ink-900, #1d2b22); color: #fff; font-size: var(--fs-sm); text-align: center; }
+.pwa-update { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); width: min(560px, calc(100% - 24px));
+  padding: var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
+.pwa-update > span { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; font-weight: 600; }
+.ios-steps { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: var(--sp-3); }
+.ios-steps li svg { vertical-align: -3px; margin-right: 4px; color: var(--green-700); }
+.side-footer .btn-block { margin-bottom: var(--sp-3); }
